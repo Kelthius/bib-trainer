@@ -755,6 +755,8 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 .demo-img{width:100%;max-height:15rem;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;margin-bottom:0.7rem}
 .ios-tip{display:flex;gap:0.6rem;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:0.5rem 0.55rem 0.5rem 0.85rem;margin-top:0.875rem;font-size:0.88rem;color:var(--ink)}
 .ios-tip span{flex:1;min-width:0}
+.safe-words{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.3rem}
+.safe-words span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:0.3rem 0.7rem;font-weight:650;font-size:0.9rem}
 
 /* Hover gated to fine pointers (no sticky hover on iPhone) */
 @media(hover:hover) and (pointer:fine){
@@ -1160,9 +1162,12 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
             <button type="button" class="btn danger" id="recBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-i="rec">Record answer</span></button>
             <audio id="recPlay" controls style="display:none;max-width:100%"></audio>
             <button type="button" class="btn secondary" id="sprModelBtn" data-i="model">Show model answer</button>
+            <button type="button" class="btn secondary" id="srBtn" style="display:none" data-i="sr_btn">Say it → text</button>
             <button type="button" class="btn secondary" id="sprShuffle" data-i="nextq">Next</button>
           </div>
           <div class="feedback ok" id="sprModel"></div>
+          <div class="feedback" id="srOut" aria-live="polite" style="display:none"></div>
+          <p class="small" id="srNote" style="display:none" data-i="sr_note">Optional: your browser transcribes what you said (needs internet; Chrome/Edge/Safari). Nothing is saved or scored automatically.</p>
           <label class="fl" for="sprType" data-i="spr_type">Or type your answer (no microphone?)</label>
           <textarea id="sprType" rows="2" placeholder="Ik ga bij mijn man wonen in Nederland…"></textarea>
         </div>
@@ -1183,6 +1188,18 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
         </div>
       </div>
     </div>
+
+  <details class="fold mt" id="safeFold">
+    <summary data-i="safe_h">Safe answers — if you freeze, use these</summary>
+    <div class="foldbody">
+      <p data-i="safe_intro">Never stay silent. If a word doesn’t come, finish with a safe word that fits, or use a rescue sentence below. A plausible, understandable answer scores — perfect Dutch is not required.</p>
+      <p class="fl" data-i="safe_endings">Safe endings for completion sentences</p>
+      <div class="safe-words"><span>brood</span><span>water</span><span>thuis</span><span>samen</span><span>vandaag</span><span>morgen</span><span>school</span><span>werk</span><span>leuk</span><span>lekker</span><span>moe</span><span>goed</span></div>
+      <p class="fl mt" data-i="safe_stems">Rescue sentences for personal questions</p>
+      <div class="safe-words"><span>Ik vind het leuk.</span><span>Het gaat goed.</span><span>Ik ga naar huis.</span><span>Ik ga naar mijn werk.</span><span>Ik ben thuis.</span><span>Om acht uur.</span><span>Met mijn familie.</span><span>Omdat het leuk is.</span><span>Even denken…</span></div>
+      <p class="small mt" data-i="safe_tip">Tip: say “Even denken…” to gain a few seconds, then give one short sentence. Silence scores 0 — any fitting Dutch scores.</p>
+    </div>
+  </details>
   </div>
 
   <div id="sprKlank" style="display:none">
@@ -1201,6 +1218,7 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
         <button type="button" class="btn secondary" id="paceStopBtn" data-i="spr_pace_stop">Stop</button>
       </div>
     </div>
+    <p class="small mt" data-i="safe_sim_line">Frozen? Finish with a safe word — brood · water · thuis · samen · vandaag — or stall: “Even denken…”</p>
     <div id="sprSimBody"></div>
   </div>
 </section>
@@ -1526,7 +1544,17 @@ en:{
   demo_next:"Next ›",
   demo_start_now:"Start studying now ›",
   sprint_lbl:"5-min streak saver",
-  ios_tip:"iPhone tip: tap Share ⬆ → Add to Home Screen for 1-tap access."
+  ios_tip:"iPhone tip: tap Share ⬆ → Add to Home Screen for 1-tap access.",
+  safe_h:"Safe answers — if you freeze, use these",
+  safe_intro:"Never stay silent. If a word doesn’t come, finish with a safe word that fits, or use a rescue sentence below. A plausible, understandable answer scores — perfect Dutch is not required.",
+  safe_endings:"Safe endings for completion sentences",
+  safe_stems:"Rescue sentences for personal questions",
+  safe_tip:"Tip: say “Even denken…” to gain a few seconds, then give one short sentence. Silence scores 0 — any fitting Dutch scores.",
+  safe_sim_line:"Frozen? Finish with a safe word — brood · water · thuis · samen · vandaag — or stall: “Even denken…”",
+  sr_btn:"Say it → text",
+  sr_listen:"Listening… speak Dutch now",
+  sr_note:"Optional: your browser transcribes what you said (needs internet; Chrome/Edge/Safari). Nothing is saved or scored automatically.",
+  sr_fail:"Speech recognition didn’t work here — record yourself instead and self-score."
 },
 fr:{
   skip_main:"Aller au tableau de bord",
@@ -1620,7 +1648,17 @@ fr:{
   demo_next:"Suivant ›",
   demo_start_now:"Commencer à étudier ›",
   sprint_lbl:"Sprint 5 min (50 XP)",
-  ios_tip:"Astuce iPhone : touche Partager ⬆ → Sur l’écran d’accueil pour l’ouvrir en 1 tap."
+  ios_tip:"Astuce iPhone : touche Partager ⬆ → Sur l’écran d’accueil pour l’ouvrir en 1 tap.",
+  safe_h:"Réponses sûres — si tu bloques, utilise celles-ci",
+  safe_intro:"Ne reste jamais silencieuse. Si un mot ne vient pas, termine avec un mot sûr qui convient, ou utilise une phrase de secours ci-dessous. Une réponse plausible et compréhensible rapporte des points — un néerlandais parfait n’est pas exigé.",
+  safe_endings:"Terminaisons sûres pour les phrases à compléter",
+  safe_stems:"Phrases de secours pour les questions personnelles",
+  safe_tip:"Astuce : dis « Even denken… » pour gagner quelques secondes, puis donne une courte phrase. Le silence vaut 0 — tout néerlandais qui convient rapporte des points.",
+  safe_sim_line:"Bloquée ? Termine avec un mot sûr — brood · water · thuis · samen · vandaag — ou gagne du temps : « Even denken… »",
+  sr_btn:"Parler → texte",
+  sr_listen:"Écoute… parle en néerlandais",
+  sr_note:"Optionnel : ton navigateur transcrit ce que tu as dit (internet requis ; Chrome/Edge/Safari). Rien n’est enregistré ni noté automatiquement.",
+  sr_fail:"La reconnaissance vocale ne fonctionne pas ici — enregistre-toi à la place et auto-note-toi."
 }
 };
 let LANG = "en";
@@ -2594,9 +2632,18 @@ function renderSprQ(){
     : `Aanvulzin · pool (${AANVUL.length})`;
   if($("sprMastery")) $("sprMastery").innerHTML = renderMasteryBadge(st.streak || 0, 3, !!st.mastered, inVault);
   $("sprCount").textContent = (sprIdx + 1) + " / " + sprList.length;
-  $("sprHint").innerHTML = sprMode === "va"
-    ? (fr ? "Réponds en 1–2 phrases courtes avec tes faits personnels. <b>Toute réponse plausible marque des points.</b>" : "Answer in 1–2 short sentences using your personal facts. <b>Any plausible answer scores.</b>")
-    : (fr ? `Il n’y a <b>pas une seule bonne réponse</b>. Exemple de fin : <b>… ${esc(completionTail(q))}</b>` : `There is <b>no single right answer</b>. Example ending: <b>… ${esc(completionTail(q))}</b>`);
+  const stg = st.streak || 0;
+  if(sprMode === "va"){
+    $("sprHint").innerHTML = (st.mastered || stg >= 2)
+      ? (fr ? "<b>Mode examen :</b> réponds sans aide, puis compare au modèle." : "<b>Exam mode:</b> answer without help first, then check the model.")
+      : (fr ? "Réponds en 1–2 phrases courtes avec tes faits personnels. <b>Toute réponse plausible marque des points.</b>" : "Answer in 1–2 short sentences using your personal facts. <b>Any plausible answer scores.</b>");
+  } else {
+    $("sprHint").innerHTML = (st.mastered || stg >= 2)
+      ? (fr ? "<b>Mode examen :</b> termine la phrase sans aide, puis compare au modèle." : "<b>Exam mode:</b> finish the sentence without help, then check the model.")
+      : stg >= 1
+        ? (fr ? "Il n’y a <b>pas une seule bonne réponse</b>. Termine la phrase toi-même d’abord — puis touche « Voir réponse modèle »." : "There is <b>no single right answer</b>. Finish the sentence yourself first — then tap “Show model answer”.")
+        : (fr ? `Il n’y a <b>pas une seule bonne réponse</b>. Exemple de fin : <b>… ${esc(completionTail(q))}</b>` : `There is <b>no single right answer</b>. Example ending: <b>… ${esc(completionTail(q))}</b>`);
+  }
   $("sprModel").className = "feedback ok"; $("sprModel").style.display = "none"; $("sprModel").innerHTML = "";
   $("sprType").value = ""; const pl = $("recPlay"); pl.style.display = "none"; pl.removeAttribute("src");
   $("sprSave").disabled = true; $("sprFb").className = "feedback"; $("sprFb").style.display = "none";
@@ -2680,6 +2727,42 @@ $("recBtn").onclick = async () => {
     $("sprType").focus();
   }
 };
+
+/* Optional speech-to-text self-check (browser SpeechRecognition; hidden when unsupported) */
+let _sr = null, _srOn = false;
+(function initSrBtn(){
+  try{
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = $("srBtn"); if(!SR || !btn) return;
+    btn.style.display = "";
+    const note = $("srNote"); if(note) note.style.display = "";
+    btn.onclick = () => {
+      try{
+        if(_srOn && _sr){ _sr.stop(); return; }
+        const r = new SR();
+        r.lang = "nl-NL"; r.interimResults = false; r.maxAlternatives = 1;
+        const done = () => { _srOn = false; btn.textContent = tr("sr_btn"); };
+        r.onstart = () => { _srOn = true; btn.textContent = tr("sr_listen"); };
+        r.onresult = e => {
+          const txt = ((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || "").trim();
+          if(txt){
+            $("sprType").value = txt;
+            const o = $("srOut"); o.className = "feedback show ok"; o.style.display = "block";
+            o.textContent = (isFr() ? "Tu as dit : “" : "You said: “") + txt + (isFr() ? "” — compare au modèle puis auto-note-toi." : "” — now compare with the model and self-score.");
+          }
+          done();
+        };
+        r.onerror = () => {
+          const o = $("srOut"); o.className = "feedback show no"; o.style.display = "block";
+          o.textContent = tr("sr_fail");
+          done();
+        };
+        r.onend = () => { if(_srOn) done(); };
+        _sr = r; r.start();
+      }catch(e){}
+    };
+  }catch(e){}
+})();
 
 /* Sound Lab (accurate Dutch phonetics + visible accessible Listen buttons + FR tips) */
 const KLANK = [
