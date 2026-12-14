@@ -21,8 +21,12 @@
   --muted:#4b5d73;
   --line:#d4dde8;
   --line-soft:#e5ecf4;
-  --topbar-bg:rgba(244,246,249,0.86);
-  --nav-bg:rgba(255,255,255,0.88);
+  --topbar-bg:rgba(244,246,249,0.82);
+  --nav-bg:rgba(255,255,255,0.78);
+  --nav-glass-border:rgba(255,255,255,0.82);
+  --nav-glass-shadow:inset 0 1px 0 rgba(255,255,255,0.88),0 4px 16px rgba(16,38,65,0.10),0 12px 32px rgba(16,38,65,0.12);
+  --pill-shadow:inset 0 1px 0 rgba(255,255,255,0.28),0 2px 10px rgba(23,69,124,0.28);
+  --clue-bg:rgba(234,158,34,0.28);
   --hero:#102941;
   --hero-muted:#b2c6de;
   --hero-line:rgba(255,255,255,0.16);
@@ -57,8 +61,12 @@
   --muted:#9eb2c8;
   --line:#283a50;
   --line-soft:#1e2e42;
-  --topbar-bg:rgba(11,18,27,0.84);
-  --nav-bg:rgba(19,30,43,0.86);
+  --topbar-bg:rgba(11,18,27,0.78);
+  --nav-bg:rgba(19,30,43,0.76);
+  --nav-glass-border:rgba(255,255,255,0.16);
+  --nav-glass-shadow:inset 0 1px 0 rgba(255,255,255,0.18),0 8px 28px rgba(0,0,0,0.48),0 2px 6px rgba(0,0,0,0.32);
+  --pill-shadow:inset 0 1px 0 rgba(255,255,255,0.28),0 2px 12px rgba(12,48,92,0.48);
+  --clue-bg:rgba(238,194,94,0.26);
   --hero:#0d1d31;
   --hero-muted:#a4b9d1;
   --hero-line:rgba(255,255,255,0.12);
@@ -105,9 +113,10 @@ button{cursor:pointer}
 .topbar{
   position:sticky;top:0;z-index:90;
   background:var(--topbar-bg);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
-  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(190%);
+  backdrop-filter:blur(24px) saturate(190%);
   border-bottom:1px solid var(--line-soft);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,0.06);
   padding:0.45rem 1rem;
   display:flex;align-items:center;gap:0.5rem;flex-wrap:nowrap;
 }
@@ -129,12 +138,14 @@ select.lang{
   padding:0 0.65rem;min-height:2.75rem;font-weight:650;font-size:0.875rem;color:var(--ink);
 }
 @media(max-width:640px){
-  .topbar{padding:0.4rem 0.65rem;gap:0.35rem}
+  .topbar{padding:0.4rem 0.6rem;gap:0.3rem}
   .logo small{display:none}
   .logo{font-size:0.95rem}
 }
-@media(max-width:360px){
-  .logo-title-full{display:none}
+@media(max-width:440px){
+  .logo-title{display:none}
+  .topbar{gap:0.25rem;padding:0.35rem 0.5rem}
+  select.lang{padding:0 0.45rem;font-size:0.82rem}
 }
 
 /* ---------- layout ---------- */
@@ -169,11 +180,54 @@ p.sub{color:var(--muted);margin:0 0 1rem;font-size:0.9375rem;max-width:48rem;tex
   box-shadow:var(--shadow-md);
 }
 .cockpit-top{display:flex;align-items:center;gap:0.9rem;flex-wrap:wrap}
-.flamewrap{flex:none;width:2.75rem;height:2.75rem;display:flex;align-items:center;justify-content:center}
-.flamewrap svg{width:2.625rem;height:2.625rem}
-.flame-off{filter:grayscale(1);opacity:0.45}
-.flamepop{animation:flamepop 420ms var(--ease-out)}
-@keyframes flamepop{35%{transform:scale(1.22) rotate(-4deg)}70%{transform:scale(0.96)}}
+.flamewrap{position:relative;flex:none;width:2.75rem;height:2.75rem;display:flex;align-items:center;justify-content:center}
+.flamewrap::before{
+  content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(240,131,56,0.44) 0%,rgba(240,131,56,0) 70%);
+  opacity:0;transition:opacity 320ms var(--ease-out);
+}
+.flamewrap svg{position:relative;z-index:1;width:2.625rem;height:2.625rem;transition:filter 300ms var(--ease-out),opacity 300ms var(--ease-out)}
+.flame-off svg{filter:grayscale(1);opacity:0.45}
+.flame-warm svg{filter:grayscale(calc(1 - var(--warmth,0.45))) saturate(calc(0.55 + var(--warmth,0.45) * 0.65));opacity:calc(0.65 + var(--warmth,0.45) * 0.35)}
+.flame-warm::before{opacity:calc(var(--warmth,0.45) * 0.65)}
+.flame-live svg{filter:none;opacity:1;transform-origin:50% 82%;animation:flameLive 2.6s ease-in-out infinite}
+.flame-live::before{opacity:0.9;animation:haloPulse 2.6s ease-in-out infinite}
+@keyframes flameLive{
+  0%,100%{transform:scale(1,1) translateY(0) rotate(0deg)}
+  35%{transform:scale(1.03,1.06) translateY(-1px) rotate(-1.5deg)}
+  70%{transform:scale(0.98,1.02) translateY(0) rotate(1.2deg)}
+}
+@keyframes haloPulse{0%,100%{transform:scale(0.94);opacity:0.65}50%{transform:scale(1.12);opacity:1}}
+.flamepop svg{animation:flamepop 460ms var(--ease-out)!important}
+@keyframes flamepop{35%{transform:scale(1.24) rotate(-5deg)}70%{transform:scale(0.95) rotate(2deg)}}
+.flame-spark{
+  position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);pointer-events:none;z-index:2;
+  animation:sparkFly 650ms var(--ease-out) forwards;
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--sx,0px)),calc(-50% + var(--sy,-26px))) scale(0.2)}
+}
+.xp-pulse{animation:xpPulse 520ms var(--ease-out)}
+@keyframes xpPulse{0%{filter:brightness(1)}40%{filter:brightness(1.38)}100%{filter:brightness(1)}}
+.xptoast{
+  position:fixed;top:calc(var(--topbar-h,58px) + 10px);right:1rem;z-index:130;
+  background:var(--hero);color:#fff;border:1px solid rgba(240,131,56,0.55);
+  border-radius:999px;padding:0.42rem 0.85rem;font-size:0.84rem;font-weight:750;
+  box-shadow:var(--shadow-md);pointer-events:none;
+  opacity:0;transform:translateY(-8px) scale(0.96);
+  transition:opacity 200ms var(--ease-out),transform 240ms var(--ease-out);
+  font-variant-numeric:tabular-nums;
+}
+.xptoast.show{opacity:1;transform:translateY(0) scale(1)}
+.xptoast.master{background:var(--green-fill);border-color:rgba(255,255,255,0.32)}
+@media(max-width:640px){
+  .xptoast{top:auto;right:auto;left:50%;bottom:calc(5.15rem + env(safe-area-inset-bottom));transform:translate(-50%,8px) scale(0.96)}
+  .xptoast.show{transform:translate(-50%,0) scale(1)}
+}
+.card-swap{animation:cardSwap 220ms var(--ease-out)}
+@keyframes cardSwap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .streak-meta{flex:1;min-width:11.5rem}
 .streak-line{display:flex;align-items:baseline;gap:0.5rem;flex-wrap:wrap}
 .streak-line b{font-size:1.75rem;line-height:1;letter-spacing:-0.03em;color:#fff;font-variant-numeric:tabular-nums}
@@ -198,15 +252,40 @@ p.sub{color:var(--muted);margin:0 0 1rem;font-size:0.9375rem;max-width:48rem;tex
 .xp-meter{flex:1;min-width:7rem;height:0.45rem;background:rgba(255,255,255,0.14);border-radius:99px;overflow:hidden}
 .xp-meter i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width 350ms var(--ease-out)}
 .xp-readout{font-size:0.8125rem;font-weight:700;color:#dce7f5;white-space:nowrap;font-variant-numeric:tabular-nums}
-.caldots{display:flex;gap:0.32rem;flex-wrap:wrap;align-items:center}
-.caldot{
-  width:1.4rem;height:1.4rem;border-radius:50%;
-  border:1px solid var(--hero-line);background:rgba(255,255,255,0.06);
-  color:var(--hero-muted);display:flex;align-items:center;justify-content:center;
-  font-size:0.65rem;font-weight:700;font-variant-numeric:tabular-nums;
+.caldots{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0.32rem;align-items:center;
+  width:min(22rem,100%);
 }
-.caldot.on{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff}
-.caldot.today{box-shadow:0 0 0 2px var(--hero),0 0 0 3.5px var(--accent)}
+.calday{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;min-height:2.75rem;padding:0.2rem 0.15rem;border-radius:10px;
+  border:1px solid var(--hero-line);background:rgba(255,255,255,0.06);
+  color:#dce7f5;font-variant-numeric:tabular-nums;overflow:hidden;
+  transition:transform 120ms var(--ease-out),border-color 150ms ease,background-color 150ms ease,opacity 150ms ease;
+}
+.calday:active{transform:scale(0.95)}
+.calday .wd{font-size:0.6rem;font-weight:700;letter-spacing:0.04em;opacity:0.78;line-height:1;text-transform:uppercase}
+.calday .dn{font-size:0.78rem;font-weight:800;line-height:1.15}
+.calday.pre{opacity:0.36;background:rgba(255,255,255,0.03)}
+.calday.future{border-style:dashed;border-color:rgba(255,255,255,0.22);background:transparent;color:var(--hero-muted);opacity:0.74}
+.calday.on{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff;box-shadow:0 2px 8px rgba(194,65,12,0.34)}
+.calday.on .wd{opacity:0.9}
+.calday.today{
+  border-color:var(--accent);background:rgba(240,131,56,0.16);color:#fff;
+  box-shadow:0 0 0 2px var(--hero),0 0 0 3.5px var(--accent);
+}
+.calday.today.on{background:var(--accent-fill)}
+.calday .dayfill{
+  position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:rgba(255,255,255,0.14);pointer-events:none;
+}
+.calday .dayfill i{display:block;height:100%;background:var(--accent);transition:width 350ms var(--ease-out)}
+.calday.sel{outline:2px solid #fff;outline-offset:1px}
+.journey-pill{
+  display:inline-flex;align-items:center;padding:0.15rem 0.5rem;border-radius:999px;
+  background:rgba(240,131,56,0.18);border:1px solid rgba(240,131,56,0.38);
+  color:#ffd6b8;font-size:0.72rem;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
 
 /* Row 2: Mission + Checklist bento */
 .home-bento{display:grid;gap:0.875rem;margin-top:0.875rem;grid-template-columns:1fr}
@@ -352,6 +431,106 @@ p.sub{color:var(--muted);margin:0 0 1rem;font-size:0.9375rem;max-width:48rem;tex
 .knsfig img{width:min(26rem,100%);aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto;background:var(--surface2);outline:1px solid rgba(120,135,160,0.22);outline-offset:-1px}
 .browthumb{width:4rem;height:3rem;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:var(--surface2)}
 
+/* Mastery pip meter & Vault priority indicator */
+.mastery-pill{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.75rem;font-weight:750;color:var(--muted);font-variant-numeric:tabular-nums}
+.mpips{display:inline-flex;gap:3px;align-items:center}
+.mpip{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background-color 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.mpip.on{background:var(--accent-fill);transform:scale(1.1)}
+.mbadge{
+  display:inline-flex;align-items:center;gap:0.25rem;padding:0.18rem 0.55rem;border-radius:999px;
+  background:var(--green-bg);color:var(--green);border:1px solid var(--green);font-size:0.72rem;font-weight:800;
+}
+.vfocus{
+  display:inline-flex;align-items:center;padding:0.16rem 0.5rem;border-radius:999px;
+  background:var(--amber-bg);color:var(--amber);font-size:0.7rem;font-weight:750;
+}
+
+/* Tactile 3D Flashcard Flip for KNS Learn Mode */
+.flip-scene{perspective:1100px;margin-top:0.5rem}
+.flip-card{position:relative;transform-style:preserve-3d;transition:transform 420ms var(--ease-out)}
+.flip-face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip-back{display:none}
+#knsCard.is-flip .flip-front{
+  cursor:pointer;border:1px dashed var(--line);border-radius:14px;padding:0.85rem 1rem 1rem;
+  background:var(--surface);transition:border-color 150ms ease;
+}
+#knsCard.is-flip .qtext{text-align:center}
+#knsCard.is-flip .flip-back{
+  display:flex;flex-direction:column;justify-content:center;gap:0.75rem;
+  position:absolute;inset:0;transform:rotateY(180deg);
+  background:var(--surface2);border:1.5px solid var(--accent);border-radius:14px;
+  padding:1.25rem 1.25rem;overflow:auto;
+}
+#knsCard.is-flip .flip-card.flipped{transform:rotateY(180deg)}
+#knsCard.is-flip .flip-card.flipped .flip-front{pointer-events:none}
+#knsCard.is-flip .flip-card:not(.flipped) .flip-back{pointer-events:none}
+.flip-cue{
+  display:flex;align-items:center;justify-content:center;gap:0.4rem;
+  margin-top:0.75rem;padding-top:0.65rem;border-top:1px solid var(--line-soft);
+  font-size:0.84rem;font-weight:700;color:var(--blue);
+}
+.flip-ans{font-size:clamp(1.2rem,2.4vw,1.5rem);font-weight:800;color:var(--ink);line-height:1.3;letter-spacing:-0.02em}
+.flip-actions{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.4rem}
+.flip-actions .btn{flex:1;min-width:8.5rem}
+
+/* ---------- v4.1 Desktop Card Balance (>=960px) ---------- */
+@media(min-width:960px){
+  /* KNS Learn: balanced flip scene, front face = photo left / question right */
+  #knsCard.is-flip #knsFlipScene{max-width:52rem;margin:0.75rem auto 0}
+  #knsCard.is-flip .flip-front{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);gap:1.5rem;align-items:center}
+  #knsCard.is-flip .knsfig{grid-column:1;grid-row:1;margin:0;min-width:0}
+  #knsCard.is-flip .knsfig img{width:100%;max-width:none}
+  #knsCard.is-flip #knsQ{grid-column:2;grid-row:1;margin:0;max-width:none;text-align:left;align-self:end}
+  #knsCard.is-flip #knsFlipCue{grid-column:2;grid-row:2;margin-top:0;justify-content:flex-start;text-align:left}
+  /* KNS Drill/Exam/Mistakes: photo left (44%), question+options+feedback+next right (56%) */
+  #knsCard:not(.is-flip){display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);column-gap:1.5rem;row-gap:1rem;align-items:center}
+  #knsCard:not(.is-flip) .card-head{grid-column:1/-1}
+  #knsCard:not(.is-flip) #knsFlipScene,#knsCard:not(.is-flip) #knsFlipCard{display:contents}
+  #knsCard:not(.is-flip) .flip-front{display:contents}
+  #knsCard:not(.is-flip) #knsFig{grid-column:1;grid-row:2/span 4;align-self:center;margin:0;min-width:0}
+  #knsCard:not(.is-flip) #knsFig img{width:100%;max-width:none}
+  #knsCard:not(.is-flip) #knsQ{grid-column:2;grid-row:2;margin:0;max-width:none}
+  #knsCard:not(.is-flip) #knsOpts{grid-column:2;grid-row:3;margin:0;max-width:none}
+  #knsCard:not(.is-flip) #knsFb{grid-column:2;grid-row:4;margin-top:0}
+  #knsCard:not(.is-flip) .kns-next-wrap{grid-column:2;grid-row:5;margin-top:0;text-align:left}
+}
+
+/* Speaking split panes (stacked <960px, balanced 2-column >=960px) */
+.spr-split{display:grid;grid-template-columns:1fr;gap:1.1rem;margin-top:0.85rem}
+.spr-pane-prompt,.spr-pane-score{min-width:0}
+.spr-pane-prompt .qtext{margin-top:0}
+.spr-pane-score .fl{margin-top:0.7rem}
+.spr-pane-score .fl:first-child{margin-top:0}
+.spr-rescue{margin-top:1rem;font-size:0.875rem}
+@media(min-width:960px){
+  .spr-split{grid-template-columns:minmax(0,1.08fr) minmax(0,0.92fr);gap:1.5rem;align-items:start}
+}
+
+/* ---------- v4.1 Interactive Spotlight Tour ---------- */
+.tour-spot{
+  position:fixed;left:0;top:0;z-index:150;pointer-events:none;
+  border:2px solid var(--accent);border-radius:16px;
+  box-shadow:0 0 0 4px rgba(240,131,56,0.28),0 10px 34px rgba(240,131,56,0.28);
+  opacity:0;visibility:hidden;transition:opacity 180ms var(--ease-out);
+}
+.tour-spot.on{opacity:1;visibility:visible}
+.tour-spot::after{
+  content:"";position:absolute;inset:-2px;border-radius:16px;
+  border:2px solid var(--accent);opacity:0.45;
+  animation:tourHalo 1.9s ease-in-out infinite;
+}
+@keyframes tourHalo{0%,100%{transform:scale(1);opacity:0.45}50%{transform:scale(1.035);opacity:0.12}}
+/* Tour backdrop: lighter dim, no blur — the spotlighted live UI must stay readable (e.g. the flip demo) */
+#guideModal{background:rgba(7,14,24,0.34);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(min-width:960px){
+  #guideModal{align-items:flex-end;justify-content:flex-end;padding:1rem 1.25rem 1.25rem}
+  #guideModal .modal{max-width:24.5rem;margin:0;transform-origin:bottom right}
+}
+@media(max-width:959px){
+  #guideModal{align-items:flex-end;padding:0.75rem}
+  #guideModal .modal{width:100%;max-width:none;max-height:60dvh;border-radius:18px}
+}
+
 /* Accordions (explicit rotating chevron!) */
 details.fold,details.browse{
   border:1px solid var(--line);border-radius:var(--radius);
@@ -401,20 +580,44 @@ label.fl{display:block;font-size:0.8125rem;font-weight:700;color:var(--muted);ma
 .scorebtns button.sel-ok{border-color:var(--green);background:var(--green-bg)}
 .scorebtns button.sel-no{border-color:var(--red);background:var(--red-bg)}
 
-/* Reading */
-.readtext{background:var(--note-bg);border:1px solid var(--note-line);border-radius:12px;padding:1.05rem 1.2rem;font-size:1rem;white-space:pre-line;line-height:1.65;color:var(--ink)}
+/* Reading — balanced 2-pane exam document + Q&A split */
+.read-split{display:grid;grid-template-columns:1fr;gap:1.05rem;margin-top:0.85rem;align-items:start}
+.read-pane-doc{
+  background:var(--note-bg);border:1px solid var(--note-line);border-radius:12px;
+  padding:1.05rem 1.2rem;
+}
+.read-pane-doc h2{margin:0 0 0.2rem;font-size:1.08rem;letter-spacing:-0.015em;color:var(--ink)}
+.read-pane-doc #readCtx{margin:0 0 0.7rem;padding-bottom:0.55rem;border-bottom:1px solid var(--note-line)}
+.readtext{font-size:1rem;white-space:pre-line;line-height:1.68;color:var(--ink)}
+mark.clue-hi{background:var(--clue-bg);color:inherit;padding:0.05rem 0.22rem;border-radius:4px;font-weight:700}
+.read-pane-qa .qtext{margin-top:0}
 .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1rem;background:var(--blue-dark);color:#fff;padding:0.5rem 0.95rem;border-radius:var(--radius-sm)}
 .timer.warn{background:var(--red-fill)}
-@media(min-width:1024px){
-  #readCard{display:grid;grid-template-columns:minmax(0,48%) minmax(0,52%);gap:0.5rem 1.75rem;align-items:start}
-  #readCard>.card-head{grid-column:1/-1}
-  #readTitle,#readCtx{grid-column:1}
-  #readText{grid-column:1;position:sticky;top:calc(var(--topbar-h,58px) + 14px)}
-  #readQ{grid-column:2;margin-top:0.15rem}
-  #readOpts{grid-column:2}
-  #readFb{grid-column:2}
-  #readCard>.read-next-wrap{grid-column:2;text-align:left}
+@media(min-width:960px){
+  .read-split{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1.5rem}
+  .read-pane-doc{position:sticky;top:calc(var(--topbar-h,58px) + 14px)}
+  .read-pane-qa .read-next-wrap{text-align:left}
 }
+/* Milestones & Vault filters */
+.mile-grid{display:grid;gap:0.6rem;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0.75rem}
+@media(min-width:720px){.mile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mile{
+  display:flex;align-items:center;gap:0.6rem;padding:0.65rem 0.75rem;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface2);opacity:0.58;
+}
+.mile.earned{opacity:1;border-color:var(--accent);background:var(--surface)}
+.mile .mic{
+  flex:none;width:2rem;height:2rem;border-radius:9px;background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+}
+.mile.earned .mic{background:var(--accent-fill);border-color:var(--accent-fill);color:#fff}
+.mile .mic svg{width:1.05rem;height:1.05rem}
+.mile b{display:block;font-size:0.82rem;line-height:1.2}
+.mile span{display:block;font-size:0.72rem;color:var(--muted)}
+.sync-sec{border:1px solid var(--line);border-radius:12px;padding:0.85rem 0.95rem;background:var(--surface2);margin-top:0.75rem}
+.sync-sec h3{margin:0 0 0.35rem;font-size:0.95rem}
+.sync-preview{margin-top:0.6rem;padding:0.65rem 0.8rem;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:0.85rem;display:none}
+.sync-preview.show{display:block}
 
 /* Plan, Vault & Misc */
 label.check{
@@ -445,29 +648,38 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 .klank-head{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.45rem}
 .klank-word{font-size:1.25rem;font-weight:750;margin:0;letter-spacing:-0.015em}
 
-/* ---------- Floating Translucent Bottom Nav ---------- */
+/* ---------- Floating Liquid Glass Bottom Nav ---------- */
 .nav{
   position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(0.65rem + env(safe-area-inset-bottom));z-index:80;
   width:min(48rem,calc(100% - 1rem));
   background:var(--nav-bg);
-  -webkit-backdrop-filter:blur(22px) saturate(180%);
-  backdrop-filter:blur(22px) saturate(180%);
-  border:1px solid var(--line);border-radius:16px;
-  box-shadow:var(--shadow-nav);padding:0.3rem;
+  -webkit-backdrop-filter:blur(28px) saturate(200%);
+  backdrop-filter:blur(28px) saturate(200%);
+  border:1px solid var(--nav-glass-border);border-radius:18px;
+  box-shadow:var(--nav-glass-shadow);padding:0.32rem;
 }
-.navin{display:flex;gap:0.2rem}
+.navin{position:relative;display:flex;gap:0.2rem}
+.nav-pill{
+  position:absolute;top:0;left:0;bottom:0;border-radius:12px;
+  background:var(--blue-fill);box-shadow:var(--pill-shadow);
+  pointer-events:none;z-index:0;opacity:0;
+  transition:transform 320ms cubic-bezier(0.22,1.12,0.36,1),width 320ms cubic-bezier(0.22,1.12,0.36,1),opacity 180ms ease;
+}
+.navin.pill-ready .nav-pill{opacity:1}
 .nav button{
-  flex:1;background:none;border:none;border-radius:11px;
+  position:relative;z-index:1;
+  flex:1;background:transparent;border:none;border-radius:12px;
   padding:0.45rem 0.2rem 0.35rem;font-size:0.7rem;font-weight:700;
   color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:0.2rem;position:relative;min-height:3.1rem;
-  transition:transform 120ms var(--ease-out),background-color 150ms ease,color 150ms ease;
+  gap:0.2rem;min-height:3.1rem;
+  transition:transform 120ms var(--ease-out),color 180ms ease;
 }
 .nav button:active{transform:scale(0.96)}
 .nav button .ic{display:flex;line-height:1}
 .nav button .ic svg{width:1.25rem;height:1.25rem}
-.nav button.act{background:var(--blue-fill);color:#fff}
+.nav button.act{color:#fff}
+.navin:not(.pill-ready) button.act{background:var(--blue-fill)}
 .nav button .bdg{
   position:absolute;top:0.2rem;right:calc(50% - 1.4rem);
   background:var(--red-fill);color:#fff;font-size:0.65rem;font-weight:800;
@@ -514,19 +726,20 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 
 /* Mobile compression (<640px) so Streak + Mission CTA fit cleanly above fold on 390x844 */
 @media(max-width:640px){
-  .wrap{padding:0.75rem 0.75rem 6.25rem}
-  .cockpit{padding:0.85rem 0.95rem;border-radius:15px}
-  .cockpit-top{gap:0.65rem}
-  .flamewrap{width:2.3rem;height:2.3rem}
-  .flamewrap svg{width:2.2rem;height:2.2rem}
-  .streak-line b{font-size:1.45rem}
+  .wrap{padding:0.65rem 0.7rem 6.25rem}
+  .cockpit{padding:0.75rem 0.85rem;border-radius:15px}
+  .cockpit-top{gap:0.55rem}
+  .flamewrap{width:2.25rem;height:2.25rem}
+  .flamewrap svg{width:2.15rem;height:2.15rem}
+  .streak-line b{font-size:1.4rem}
   .cockpit-right{width:100%;justify-content:space-between;margin-left:0}
-  .ring{width:3.85rem;height:3.85rem}
-  .ring .val b{font-size:1rem}
-  .cockpit-bar{margin-top:0.65rem;padding-top:0.6rem;gap:0.5rem}
-  .caldots{display:none}
-  .card{padding:0.95rem 1rem}
-  .missionic{min-width:3rem;height:3rem;font-size:0.72rem}
+  .ring{width:3.65rem;height:3.65rem}
+  .ring .val b{font-size:0.98rem}
+  .cockpit-bar{margin-top:0.55rem;padding-top:0.55rem;gap:0.45rem}
+  .caldots{width:100%;gap:0.22rem}
+  .calday{min-height:2.75rem;border-radius:9px}
+  .card{padding:0.9rem 0.95rem}
+  .missionic{min-width:2.9rem;height:2.9rem;font-size:0.7rem}
   .mission-cta .btn{width:100%}
   .partbars{grid-template-columns:repeat(3,minmax(0,1fr));gap:0.4rem}
   .partbar{padding:0.5rem 0.55rem}
@@ -540,9 +753,14 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
   .topbar,.nav{background:var(--surface)}
 }
 @media(prefers-reduced-motion:reduce){
-  .view.act,.modal{animation:fadeOnly 160ms ease}
+  .view.act,.modal,.card-swap{animation:fadeOnly 160ms ease}
   @keyframes fadeOnly{from{opacity:0}to{opacity:1}}
-  .flamepop,.btn.danger.rec{animation:none!important}
+  .flamepop svg,.flame-live svg,.flame-live::before,.flame-spark,.xp-pulse,.btn.danger.rec{animation:none!important}
+  .tour-spot::after{animation:none!important}
+  #guideModal .modal{animation:fadeOnly 160ms ease}
+  #knsCard.is-flip .flip-card{transform:none!important}
+  #knsCard.is-flip .flip-back{transform:none!important;opacity:0;transition:opacity 180ms ease}
+  #knsCard.is-flip .flip-card.flipped .flip-back{opacity:1}
   *{transition-duration:0.01ms!important}
 }
 @media print{
@@ -562,14 +780,17 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
   </div>
   <span class="sp"></span>
   <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <button class="iconbtn" id="syncBtn" type="button" aria-label="Sync progress between PC and phone" title="Sync PC ↔ Phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-15.5-6.3L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.3L21 16"/><path d="M16 16h5v5"/></svg></button>
   <button class="iconbtn" id="settingsBtn" type="button" aria-label="Dutch voice settings" title="Dutch voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.4a9 9 0 0 1 0 13.2"/></svg></button>
   <button class="iconbtn" id="guideBtn" type="button" aria-label="Guide" title="Guide"><span style="font-weight:800;font-size:1rem">?</span></button>
   <select class="lang" id="langSel" aria-label="Language">
     <option value="en">EN</option><option value="fr">FR</option>
   </select>
 </header>
+<div class="xptoast" id="xpToast" role="status" aria-live="polite"></div>
 
 <nav class="nav" aria-label="Main"><div class="navin" id="mainNav">
+  <span class="nav-pill" id="navPill" aria-hidden="true"></span>
   <button type="button" data-view="home" class="act"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span data-i="nav_home">Today</span></button>
   <button type="button" data-view="kns"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><span data-i="nav_kns">KNS</span></button>
   <button type="button" data-view="spreken"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span data-i="nav_spr">Speaking</span></button>
@@ -636,8 +857,8 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 <stop offset="1" stop-color="#CE5327" stop-opacity="0"/>
 </radialGradient>
 <linearGradient id="paint2_linear_18_15821" x1="18.3364" y1="29.944" x2="18.3364" y2="24.8455" gradientUnits="userSpaceOnUse">
-<stop stop-color="#FF7583"/>
-<stop offset="1" stop-color="#FF7583" stop-opacity="0"/>
+<stop stop-color="#FF7A4D"/>
+<stop offset="1" stop-color="#FF7A4D" stop-opacity="0"/>
 </linearGradient>
 <radialGradient id="paint3_radial_18_15821" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(4.95718 14.3914) rotate(24.0149) scale(3.10465 25.6991)">
 <stop stop-color="#FFAA7B"/>
@@ -648,8 +869,8 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 <stop offset="1" stop-color="#FF5E47" stop-opacity="0"/>
 </radialGradient>
 <radialGradient id="paint5_radial_18_15821" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(16.429 1.36584) rotate(87.8819) scale(10.1374 9.38321)">
-<stop stop-color="#FF2F3C"/>
-<stop offset="1" stop-color="#FF2F3C" stop-opacity="0"/>
+<stop stop-color="#FF4A2F"/>
+<stop offset="1" stop-color="#FF4A2F" stop-opacity="0"/>
 </radialGradient>
 <radialGradient id="paint6_radial_18_15821" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(13.9 4.79911) rotate(25.3285) scale(2.29895 4.61352)">
 <stop stop-color="#FF846C"/>
@@ -693,6 +914,7 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
         <div class="streak-line">
           <b id="streakNum">0</b>
           <span class="lbl" data-i="streak_lbl">day streak</span>
+          <span class="journey-pill" id="journeyPill" style="display:none"></span>
           <span class="pill-exam" id="countPill">…</span>
         </div>
         <div class="streak-sub" id="streakSub">Earn 50 XP today, then check in</div>
@@ -708,7 +930,7 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
     <div class="cockpit-bar">
       <div class="xp-meter" aria-hidden="true"><i id="xpBar" style="width:0%"></i></div>
       <span class="xp-readout" id="xpReadout">0 / 50 XP today</span>
-      <div class="caldots" id="calDots" aria-label="Last 14 days"></div>
+      <div class="caldots" id="calDots" aria-label="7-day streak timeline"></div>
     </div>
   </div>
 
@@ -823,14 +1045,37 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
   <div class="card mt" id="knsCard">
     <div class="card-head">
       <span class="tag land" id="knsTag">Land</span>
+      <span class="mastery-pill" id="knsMastery"></span>
       <span class="small" id="knsCount"></span>
       <button type="button" class="btn secondary" id="knsListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-i="listen">Listen (NL)</span></button>
     </div>
-    <figure class="knsfig" id="knsFig"><img id="knsImg" alt="" referrerpolicy="no-referrer"></figure>
-    <div class="qtext" id="knsQ">…</div>
+    <div class="flip-scene" id="knsFlipScene">
+      <div class="flip-card" id="knsFlipCard">
+        <div class="flip-face flip-front" id="knsFlipFront">
+          <figure class="knsfig" id="knsFig"><img id="knsImg" alt="" referrerpolicy="no-referrer"></figure>
+          <div class="qtext" id="knsQ">…</div>
+          <div class="flip-cue" id="knsFlipCue" style="display:none">
+            <span data-i="flip_reveal">Tap card or press Space to flip &amp; see answer ↻</span>
+          </div>
+        </div>
+        <div class="flip-face flip-back" id="knsFlipBack" aria-hidden="true">
+          <span class="gstepnum" data-i="flip_ans_lbl">Official Fotoboek answer</span>
+          <div class="flip-ans" id="knsBackAns"></div>
+          <div class="hook" id="knsBackHook" style="display:none"></div>
+          <div class="btn-row">
+            <button type="button" class="btn secondary" id="knsBackListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-i="hear_ans">Hear the answer</span></button>
+            <button type="button" class="btn secondary" id="knsFlipBackBtn" data-i="flip_front">↺ Question</button>
+          </div>
+          <div class="flip-actions">
+            <button type="button" class="btn secondary" id="knsLearnAgain" data-i="learn_again">Still learning</button>
+            <button type="button" class="btn" id="knsLearnGot" data-i="learn_got">Got it ✓</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="opts" id="knsOpts"></div>
     <div class="feedback" id="knsFb"></div>
-    <div class="center mt"><button type="button" class="btn blue" id="knsNext" style="display:none"><span data-i="next">Next question</span> ›</button></div>
+    <div class="center mt kns-next-wrap"><button type="button" class="btn blue" id="knsNext" style="display:none"><span data-i="next">Next question</span> ›</button></div>
   </div>
 
   <div class="card mt" id="knsResult" style="display:none"></div>
@@ -848,39 +1093,48 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
     <button type="button" data-mode="klank" data-i="spr_kl">Sound lab</button>
     <button type="button" data-mode="sim" data-i="spr_sim">Exam sim 22</button>
   </div></div>
+  <div class="progline" aria-hidden="true"><i id="sprProg" style="width:0%"></i></div>
+  <p class="small mt" id="sprProgTxt"></p>
 
   <div id="sprMain">
-    <div class="card">
+    <div class="card" id="sprCard">
       <div class="card-head">
         <span class="tag taal" id="sprTag">Vraag &amp; Antwoord</span>
+        <span class="mastery-pill" id="sprMastery"></span>
         <span class="small" id="sprCount"></span>
         <button type="button" class="btn secondary" id="sprListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-i="listen2">Listen</span></button>
       </div>
-      <div class="qtext" id="sprQ">…</div>
-      <p class="small" id="sprHint"></p>
-      <div class="recrow">
-        <button type="button" class="btn danger" id="recBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-i="rec">Record answer</span></button>
-        <audio id="recPlay" controls style="display:none;max-width:100%"></audio>
-        <button type="button" class="btn secondary" id="sprModelBtn" data-i="model">Show model answer</button>
-        <button type="button" class="btn secondary" id="sprShuffle" data-i="nextq">Next</button>
+      <div class="spr-split">
+        <div class="spr-pane-prompt">
+          <div class="qtext" id="sprQ">…</div>
+          <p class="small" id="sprHint"></p>
+          <div class="recrow">
+            <button type="button" class="btn danger" id="recBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-i="rec">Record answer</span></button>
+            <audio id="recPlay" controls style="display:none;max-width:100%"></audio>
+            <button type="button" class="btn secondary" id="sprModelBtn" data-i="model">Show model answer</button>
+            <button type="button" class="btn secondary" id="sprShuffle" data-i="nextq">Next</button>
+          </div>
+          <div class="feedback ok" id="sprModel"></div>
+          <label class="fl" for="sprType" data-i="spr_type">Or type your answer (no microphone?)</label>
+          <textarea id="sprType" rows="2" placeholder="Ik ga bij mijn man wonen in Nederland…"></textarea>
+        </div>
+        <div class="spr-pane-score">
+          <p class="fl" data-i="spr_self">Honest self-score (official 0/1 model) — Adequacy:</p>
+          <div class="scorebtns" id="sprAdeq">
+            <button type="button" data-v="1" data-i="adeq1">It answers the question</button>
+            <button type="button" data-v="0" data-i="adeq0">Off-topic / silence</button>
+          </div>
+          <p class="fl" data-i="spr_self2">Pronunciation (understandable to a trained ear with little effort?):</p>
+          <div class="scorebtns" id="sprPron">
+            <button type="button" data-v="1" data-i="pron1">Understandable</button>
+            <button type="button" data-v="0" data-i="pron0">Very hard to understand</button>
+          </div>
+          <div class="feedback" id="sprFb"></div>
+          <div class="mt"><button type="button" class="btn" id="sprSave" disabled data-i="spr_save">Save score &amp; next ›</button></div>
+          <div class="warnbox spr-rescue"><b data-i="spr_rescue_t">Rescue rule:</b> <span data-i="spr_rescue">Never say only “Ik begrijp het niet” (adequacy 0). Stall (“Even denken…”), then give ANY plausible Dutch sentence. Raters score fit and clarity, not biographical truth.</span></div>
+        </div>
       </div>
-      <div class="feedback ok" id="sprModel"></div>
-      <label class="fl" for="sprType" data-i="spr_type">Or type your answer (no microphone?)</label>
-      <textarea id="sprType" rows="2" placeholder="Ik ga bij mijn man wonen in Nederland…"></textarea>
-      <p class="fl" data-i="spr_self">Honest self-score (official 0/1 model) — Adequacy:</p>
-      <div class="scorebtns" id="sprAdeq">
-        <button type="button" data-v="1" data-i="adeq1">It answers the question</button>
-        <button type="button" data-v="0" data-i="adeq0">Off-topic / silence</button>
-      </div>
-      <p class="fl" data-i="spr_self2">Pronunciation (understandable to a trained ear with little effort?):</p>
-      <div class="scorebtns" id="sprPron">
-        <button type="button" data-v="1" data-i="pron1">Understandable</button>
-        <button type="button" data-v="0" data-i="pron0">Very hard to understand</button>
-      </div>
-      <div class="feedback" id="sprFb"></div>
-      <div class="mt"><button type="button" class="btn" id="sprSave" disabled data-i="spr_save">Save score &amp; next ›</button></div>
     </div>
-    <div class="warnbox mt"><b data-i="spr_rescue_t">Rescue rule:</b> <span data-i="spr_rescue">Never say only “Ik begrijp het niet” (adequacy 0). Stall (“Even denken…”), then give ANY plausible Dutch sentence. Raters score fit and clarity, not biographical truth.</span></div>
   </div>
 
   <div id="sprKlank" style="display:none">
@@ -907,21 +1161,29 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
     </div>
     <span class="timer" id="readTimer" style="display:none">35:00</span>
   </div>
-  <p class="small" id="readProgTxt"></p>
+  <div class="progline" aria-hidden="true"><i id="readProg" style="width:0%"></i></div>
+  <p class="small mt" id="readProgTxt"></p>
   <div class="infobox mt" id="readNotice" style="display:none"></div>
   <div class="card mt" id="readCard">
     <div class="card-head">
       <span class="tag land" id="readTag">Tekst</span>
+      <span class="mastery-pill" id="readMastery"></span>
       <span class="small" id="readCount"></span>
       <button type="button" class="btn secondary" id="readListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-i="listen3">Listen to text</span></button>
     </div>
-    <h2 id="readTitle" class="mt"></h2>
-    <p class="small" id="readCtx"></p>
-    <div class="readtext" id="readText"></div>
-    <div class="qtext" id="readQ"></div>
-    <div class="opts" id="readOpts"></div>
-    <div class="feedback" id="readFb"></div>
-    <div class="read-next-wrap mt"><button type="button" class="btn blue" id="readNext" style="display:none"><span data-i="next2">Next question</span> ›</button></div>
+    <div class="read-split">
+      <div class="read-pane-doc">
+        <h2 id="readTitle"></h2>
+        <p class="small" id="readCtx"></p>
+        <div class="readtext" id="readText"></div>
+      </div>
+      <div class="read-pane-qa">
+        <div class="qtext" id="readQ"></div>
+        <div class="opts" id="readOpts"></div>
+        <div class="feedback" id="readFb"></div>
+        <div class="read-next-wrap mt"><button type="button" class="btn blue" id="readNext" style="display:none"><span data-i="next2">Next question</span> ›</button></div>
+      </div>
+    </div>
   </div>
   <div class="card mt" id="readResult" style="display:none"></div>
 </section>
@@ -931,10 +1193,21 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
   <h1 class="view-h" data-i="err_h">Mistake Vault</h1>
   <p class="sub" data-i="err_sub">Every wrong answer lands here automatically. Pass a mistake on 2 different calendar days and it graduates out of the Vault.</p>
   <div class="toolbar">
+    <div class="seg" id="errSeg">
+      <button type="button" data-f="all" class="act" data-i="err_all">All</button>
+      <button type="button" data-f="kns">KNS</button>
+      <button type="button" data-f="lezen" data-i="nav_read">Reading</button>
+      <button type="button" data-f="spreken" data-i="nav_spr">Speaking</button>
+    </div>
     <button type="button" class="btn" id="errRetryAll" data-i="err_retry">Retry all mistakes</button>
     <button type="button" class="btn secondary" id="errClear" data-i="err_clear">Mark all mastered</button>
   </div>
   <div id="errList"></div>
+  <div class="card mt" id="mileCard">
+    <h2 data-i="mile_h">Mastery milestones</h2>
+    <p class="small" data-i="mile_sub">Earned automatically as you master questions and build your streak.</p>
+    <div class="mile-grid" id="mileGrid"></div>
+  </div>
 </section>
 
 <!-- ============ PLAN ============ -->
@@ -969,6 +1242,7 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
   <div class="card mt"><h2 data-i="reset_t">Progress &amp; privacy</h2>
     <p data-i="reset_p">Everything (scores, mistakes, profile, checklists) stays in this browser on this device. No account, no uploads.</p>
     <div class="btn-row mt">
+      <button type="button" class="btn blue" id="planSyncBtn" data-i="sync_open">Sync PC ↔ Phone</button>
       <button type="button" class="btn secondary" id="resetBtn" data-i="reset_b">Reset all progress</button>
       <button type="button" class="btn secondary" id="printBtn" data-i="print_b">Print this plan</button>
     </div>
@@ -979,9 +1253,10 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 </main>
 
 <!-- ============ MODALS ============ -->
+<div class="tour-spot" id="tourSpot" aria-hidden="true"></div>
 <div class="modalback" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="modal">
-    <div class="gstepnum" id="gStep">Step 1 of 4</div>
+    <div class="gstepnum" id="gStep">Step 1 of 6</div>
     <h2 id="gTitle"></h2>
     <p id="gBody"></p>
     <div class="gdots" id="guideDots"></div>
@@ -1017,6 +1292,43 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
       <button class="btn" id="voiceClose" type="button" data-i="vm_done">Done</button>
     </div>
     <p class="small mt" data-i="vm_tip">Tip: Listen → repeat aloud → record yourself in the Spreken tab.</p>
+  </div>
+</div>
+
+<div class="modalback" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+  <div class="modal">
+    <div class="gstepnum" data-i="sync_eye">PC ↔ iPhone · Zero backend</div>
+    <h2 id="syncTitle" data-i="sync_title">Sync progress between devices</h2>
+    <p data-i="sync_desc">No account or cloud server needed. Copy your Sync Link, send it to your phone (WhatsApp, AirDrop, Notes) and tap it — Smart Merge combines both devices without losing any progress.</p>
+    <div class="sync-sec">
+      <h3 data-i="sync_send_h">1. Send from this device</h3>
+      <div class="btn-row">
+        <button type="button" class="btn" id="syncCopyLink" data-i="sync_copy_link">Copy Sync Link</button>
+        <button type="button" class="btn secondary" id="syncCopyCode" data-i="sync_copy_code">Copy Sync Code</button>
+        <button type="button" class="btn secondary" id="syncDownload" data-i="sync_dl">Backup .json</button>
+      </div>
+      <label class="fl" for="syncOut" data-i="sync_code_lbl">Your compact Sync Code (works offline too)</label>
+      <textarea id="syncOut" rows="2" readonly></textarea>
+      <p class="small mt" id="syncSendMsg"></p>
+    </div>
+    <div class="sync-sec">
+      <h3 data-i="sync_recv_h">2. Import from another device</h3>
+      <label class="fl" for="syncIn" data-i="sync_in_lbl">Paste a Sync Link or Sync Code</label>
+      <textarea id="syncIn" rows="2" placeholder="BIB4… or https://…#sync=…"></textarea>
+      <div class="btn-row mt">
+        <label class="btn secondary" for="syncFile" style="cursor:pointer;margin:0"><span data-i="sync_upload">Load .json backup</span></label>
+        <input type="file" id="syncFile" accept=".json,application/json" style="position:absolute;left:-9999px;width:1px;height:1px">
+      </div>
+      <div class="sync-preview" id="syncPreview"></div>
+      <div class="btn-row mt">
+        <button type="button" class="btn" id="syncMergeBtn" disabled data-i="sync_merge">Smart Merge (recommended)</button>
+        <button type="button" class="btn secondary" id="syncReplaceBtn" disabled data-i="sync_replace">Replace this device</button>
+      </div>
+    </div>
+    <div class="gfoot">
+      <span class="sp"></span>
+      <button class="btn secondary" id="syncClose" type="button" data-i="vm_done">Done</button>
+    </div>
   </div>
 </div>
 
@@ -1082,7 +1394,30 @@ en:{
   vm_desc:"Chrome’s Google Nederlands and Edge’s Microsoft Fenna / Maarten Online (Natural) give clear Netherlandic Dutch (nl-NL). On the hosted build, pre-recorded audio plays automatically on all devices (including iPhone) with browser TTS as offline fallback.",
   vm_src_lbl:"Audio source (hosted build)",vm_src_auto:"Auto — hosted recordings (best on iPhone) or Natural nl-NL voice",vm_src_hosted:"Always prefer hosted recordings (consistent across devices)",vm_src_device:"Always use browser voice selected below",
   vm_voice_lbl:"Browser voice (auto-ranked, most natural first)",vm_speed:"Speed",vm_speed_hint:"(exam pace: 0.72–0.85)",vm_sfx:"Sound effects (correct / wrong / check-in)",vm_test:"Play test sentence",vm_done:"Done",
-  vm_tip:"Tip: Listen → repeat aloud → record yourself in the Spreken tab."
+  vm_tip:"Tip: Listen → repeat aloud → record yourself in the Spreken tab.",
+  flip_reveal:"Tap card or press Space to flip & see answer ↻",
+  flip_ans_lbl:"Official Fotoboek answer",
+  hear_ans:"Hear the answer",
+  flip_front:"↺ Question",
+  learn_again:"Still learning",
+  learn_got:"Got it ✓",
+  err_all:"All",
+  mile_h:"Mastery milestones",
+  mile_sub:"Earned automatically as you master questions and build your streak.",
+  sync_open:"Sync PC ↔ Phone",
+  sync_eye:"PC ↔ iPhone · Zero backend",
+  sync_title:"Sync progress between devices",
+  sync_desc:"No account or cloud server needed. Copy your Sync Link, send it to your phone (WhatsApp, AirDrop, Notes) and tap it — Smart Merge combines both devices without losing any progress.",
+  sync_send_h:"1. Send from this device",
+  sync_copy_link:"Copy Sync Link",
+  sync_copy_code:"Copy Sync Code",
+  sync_dl:"Backup .json",
+  sync_code_lbl:"Your compact Sync Code (works offline too)",
+  sync_recv_h:"2. Import from another device",
+  sync_in_lbl:"Paste a Sync Link or Sync Code",
+  sync_upload:"Load .json backup",
+  sync_merge:"Smart Merge (recommended)",
+  sync_replace:"Replace this device"
 },
 fr:{
   skip_main:"Aller au tableau de bord",
@@ -1135,7 +1470,30 @@ fr:{
   vm_desc:"Google Nederlands (Chrome) et Microsoft Fenna / Maarten Online (Natural) (Edge) offrent un néerlandais nl-NL clair. Sur la version hébergée, les clips pré-enregistrés fonctionnent sur tous les appareils (dont iPhone) avec la voix du navigateur en secours hors ligne.",
   vm_src_lbl:"Source audio (version hébergée)",vm_src_auto:"Auto — enregistrements hébergés (idéal sur iPhone) ou voix nl-NL naturelle",vm_src_hosted:"Toujours préférer les enregistrements hébergés",vm_src_device:"Toujours utiliser la voix du navigateur ci-dessous",
   vm_voice_lbl:"Voix du navigateur (classées par naturel)",vm_speed:"Vitesse",vm_speed_hint:"(rythme examen : 0.72–0.85)",vm_sfx:"Effets sonores (juste / faux / check-in)",vm_test:"Écouter la phrase test",vm_done:"Terminé",
-  vm_tip:"Astuce : Écoute → répète à voix haute → enregistre-toi dans l’onglet Parler."
+  vm_tip:"Astuce : Écoute → répète à voix haute → enregistre-toi dans l’onglet Parler.",
+  flip_reveal:"Touche la carte ou Espace pour voir la réponse ↻",
+  flip_ans_lbl:"Réponse officielle du Fotoboek",
+  hear_ans:"Écouter la réponse",
+  flip_front:"↺ Question",
+  learn_again:"À revoir",
+  learn_got:"Je sais ✓",
+  err_all:"Toutes",
+  mile_h:"Badges de maîtrise",
+  mile_sub:"Débloqués automatiquement au fil de ta maîtrise et de ta série.",
+  sync_open:"Synchroniser PC ↔ Téléphone",
+  sync_eye:"PC ↔ iPhone · Sans serveur",
+  sync_title:"Synchroniser tes progrès entre appareils",
+  sync_desc:"Aucun compte ni serveur cloud. Copie ton Lien de synchro, envoie-le sur ton téléphone (WhatsApp, AirDrop, Notes) et ouvre-le : la Fusion intelligente combine les deux appareils sans rien perdre.",
+  sync_send_h:"1. Envoyer depuis cet appareil",
+  sync_copy_link:"Copier le lien",
+  sync_copy_code:"Copier le code",
+  sync_dl:"Sauvegarde .json",
+  sync_code_lbl:"Ton code de synchro compact (marche aussi hors ligne)",
+  sync_recv_h:"2. Importer d’un autre appareil",
+  sync_in_lbl:"Colle un lien ou un code de synchro",
+  sync_upload:"Charger un fichier .json",
+  sync_merge:"Fusion intelligente (recommandé)",
+  sync_replace:"Remplacer cet appareil"
 }
 };
 let LANG = "en";
@@ -1154,6 +1512,7 @@ function setLang(l){
   if(window.__bibPopulateVoices) window.__bibPopulateVoices();
   if(window.__bibRenderGuide) window.__bibRenderGuide();
   renderAllDynamic();
+  requestAnimationFrame(syncNavPill);
 }
 
 /* ================= STATE ================= */
@@ -1162,6 +1521,8 @@ let S;
 try{ S = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ S = {}; }
 S.kns = S.kns || {};
 S.knsSeen = S.knsSeen || {};
+S.knsStreak = S.knsStreak || {};
+Object.keys(S.kns).forEach(k => { if(S.kns[k] >= 3 && !S.knsStreak[k]) S.knsStreak[k] = 5; });
 S.read = S.read || {};
 S.spr = S.spr || {pts:0, max:0, items:{}};
 S.mistakes = S.mistakes || [];
@@ -1174,6 +1535,7 @@ S.xp = S.xp || 0;
 S.xpDay = S.xpDay || {date:"", pts:0};
 S.streak = S.streak || {n:0, last:"", longest:0};
 S.streakDays = S.streakDays || [];
+S.firstDay = S.firstDay || (S.streakDays.length ? S.streakDays.slice().sort()[0] : "");
 S.audioSource = S.audioSource || "auto";
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
@@ -1184,21 +1546,46 @@ function daysLeft(){ const t = new Date(); t.setHours(0,0,0,0); return Math.max(
 function shuffle(a){ a = a.slice(); for(let i=a.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-/* ================= GAMIFICATION (LEAN STREAK) ================= */
-function awardXP(n){
+/* ================= GAMIFICATION, LIVING FLAME & ROLLING TIMELINE ================= */
+let _toastTimer = null;
+function showToast(text, isMaster){
+  const el = $("xpToast"); if(!el) return;
+  el.textContent = text;
+  el.className = "xptoast show" + (isMaster ? " master" : "");
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => { el.classList.remove("show"); }, isMaster ? 2200 : 1500);
+}
+function spawnSparks(host){
+  if(!host || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  const vecs = [[-22,-26],[22,-24],[-28,-4],[28,-6],[-12,-34],[14,-32]];
+  vecs.forEach(([sx, sy]) => {
+    const sp = document.createElement("span");
+    sp.className = "flame-spark";
+    sp.style.setProperty("--sx", sx + "px");
+    sp.style.setProperty("--sy", sy + "px");
+    host.appendChild(sp);
+    setTimeout(() => { if(sp.parentNode) sp.parentNode.removeChild(sp); }, 700);
+  });
+}
+function awardXP(n, customMsg){
   if(!n || n <= 0) return;
   S.xp = (S.xp || 0) + n;
   const t = todayKey();
+  if(!S.firstDay) S.firstDay = t;
   if(!S.xpDay || S.xpDay.date !== t) S.xpDay = {date:t, pts:0};
   S.xpDay.pts += n;
   save();
   renderStreak(false);
+  const bar = $("xpBar");
+  if(bar){ bar.classList.remove("xp-pulse"); void bar.offsetWidth; bar.classList.add("xp-pulse"); }
+  showToast(customMsg || `+${n} XP`, !!customMsg);
 }
 function streakAlive(){
   if(!S.streak || !S.streak.last) return 0;
   const today = todayKey(), yest = todayKey(new Date(Date.now() - 86400000));
   return (S.streak.last === today || S.streak.last === yest) ? (S.streak.n || 0) : 0;
 }
+let _calSelKey = "";
 function renderStreak(pop){
   if(!$("streakCockpit")) return;
   const today = todayKey();
@@ -1207,19 +1594,46 @@ function renderStreak(pop){
   const alive = streakAlive();
   const fr = isFr();
   $("streakNum").textContent = alive;
-  $("streakSub").textContent = checked
+  const defaultSub = checked
     ? (fr ? "Validé aujourd’hui — bravo !" : "Checked in today — nice work.")
     : (todayPts >= XP_GOAL
         ? (fr ? "Objectif atteint ! Appuie sur Valider." : "50 XP reached — tap Check in.")
         : (alive > 0
             ? (fr ? `Gagne ${XP_GOAL - todayPts} XP de plus pour garder ta série.` : `Earn ${XP_GOAL - todayPts} more XP to keep your streak alive.`)
             : (fr ? `Gagne ${XP_GOAL} XP (≈5 min) pour démarrer ta série.` : `Earn ${XP_GOAL} XP today (≈5 min), then check in.`)));
-  $("xpBar").style.width = Math.min(100, Math.round(todayPts / XP_GOAL * 100)) + "%";
+  $("streakSub").textContent = defaultSub;
+  const jp = $("journeyPill");
+  if(jp){
+    const startKey = S.firstDay || (S.streakDays && S.streakDays.length ? S.streakDays.slice().sort()[0] : "");
+    if(startKey){
+      const d0 = new Date(startKey + "T00:00:00"), dNow = new Date(today + "T00:00:00");
+      const dayNum = Math.max(1, Math.floor((dNow - d0) / 86400000) + 1);
+      jp.textContent = fr ? `Jour ${dayNum}` : `Day ${dayNum}`;
+      jp.style.display = "inline-flex";
+    } else {
+      jp.style.display = "none";
+    }
+  }
+  const pct = Math.min(100, Math.round(todayPts / XP_GOAL * 100));
+  $("xpBar").style.width = pct + "%";
   $("xpReadout").textContent = fr ? `${todayPts} / ${XP_GOAL} XP aujourd’hui` : `${todayPts} / ${XP_GOAL} XP today`;
   const fl = $("streakFlame");
   if(fl){
-    fl.classList.toggle("flame-off", !checked);
-    if(pop){ fl.classList.remove("flamepop"); void fl.offsetWidth; fl.classList.add("flamepop"); }
+    fl.classList.remove("flame-off", "flame-warm", "flame-live");
+    if(checked || (alive > 0 && todayPts >= XP_GOAL)){
+      fl.classList.add("flame-live");
+      fl.style.removeProperty("--warmth");
+    } else if(todayPts > 0){
+      fl.classList.add("flame-warm");
+      fl.style.setProperty("--warmth", Math.min(0.92, 0.28 + (todayPts / XP_GOAL) * 0.64).toFixed(2));
+    } else {
+      fl.classList.add("flame-off");
+      fl.style.removeProperty("--warmth");
+    }
+    if(pop){
+      fl.classList.remove("flamepop"); void fl.offsetWidth; fl.classList.add("flamepop");
+      spawnSparks(fl);
+    }
   }
   const btn = $("checkinBtn");
   if(btn){
@@ -1228,16 +1642,37 @@ function renderStreak(pop){
     else { btn.textContent = `${todayPts} / ${XP_GOAL} XP`; btn.disabled = true; btn.className = "btn"; btn.onclick = null; }
   }
   const days = S.streakDays || [];
-  $("calDots").innerHTML = Array.from({length:14}, (_,i) => {
-    const d = new Date(Date.now() - (13 - i)*86400000);
+  const startRef = S.firstDay || today;
+  const wds = fr ? ["Di","Lu","Ma","Me","Je","Ve","Sa"] : ["Su","Mo","Tu","We","Th","Fr","Sa"];
+  const months = fr ? ["jan","fév","mar","avr","mai","juin","juil","aoû","sep","oct","nov","déc"] : ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const offsets = [-2, -1, 0, 1, 2, 3, 4];
+  $("calDots").innerHTML = offsets.map(off => {
+    const d = new Date(Date.now() + off * 86400000);
     const k = todayKey(d);
-    const on = days.includes(k), isT = k === today;
-    return `<span class="caldot${on?" on":""}${isT?" today":""}" title="${k}">${d.getDate()}</span>`;
+    const on = days.includes(k), isT = off === 0, isFut = off > 0;
+    const isPre = off < 0 && !on && k < startRef;
+    const cls = ["calday", on ? "on" : "", isT ? "today" : "", isFut ? "future" : "", isPre ? "pre" : "", _calSelKey === k ? "sel" : ""].filter(Boolean).join(" ");
+    const niceDate = `${wds[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+    const stateTxt = on ? (fr ? "validé" : "checked in")
+      : isT ? (fr ? `aujourd’hui · ${todayPts}/${XP_GOAL} XP` : `today · ${todayPts}/${XP_GOAL} XP`)
+      : isFut ? (fr ? "à venir — continue ta série" : "upcoming — keep the chain going")
+      : isPre ? (fr ? "avant le début" : "before start")
+      : (fr ? "non validé" : "not checked in");
+    const aria = `${niceDate} — ${stateTxt}`;
+    const fill = (isT && !on && pct > 0) ? `<span class="dayfill"><i style="width:${pct}%"></i></span>` : "";
+    return `<button type="button" class="${cls}" data-day="${k}" data-tip="${esc(aria)}" aria-label="${esc(aria)}" title="${esc(aria)}"><span class="wd">${wds[d.getDay()]}</span><span class="dn">${on ? "✓" : d.getDate()}</span>${fill}</button>`;
   }).join("");
+  document.querySelectorAll("#calDots .calday").forEach(b => b.onclick = () => {
+    const k = b.dataset.day;
+    _calSelKey = (_calSelKey === k) ? "" : k;
+    document.querySelectorAll("#calDots .calday").forEach(x => x.classList.toggle("sel", x.dataset.day === _calSelKey));
+    $("streakSub").textContent = _calSelKey ? b.dataset.tip : defaultSub;
+  });
 }
 function doCheckin(){
   const today = todayKey();
   if(S.streak && S.streak.last === today) return;
+  if(!S.firstDay) S.firstDay = today;
   const yest = todayKey(new Date(Date.now() - 86400000));
   const n = (S.streak && S.streak.last === yest) ? (S.streak.n || 0) + 1 : 1;
   S.streak = {n, last:today, longest:Math.max(n, (S.streak && S.streak.longest) || 0)};
@@ -1247,6 +1682,28 @@ function doCheckin(){
   save();
   playSound("checkin");
   renderStreak(true);
+  showToast(isFr() ? `Série : ${n} jour${n>1?"s":""} !` : `${n}-day streak!`, true);
+}
+
+/* Mastery badge helper + card entrance animation */
+function renderMasteryBadge(streak, target, mastered, inVault){
+  const fr = isFr();
+  let html = "";
+  if(mastered){
+    html += `<span class="mbadge">★ ${fr ? "Maîtrisé" : "Mastered"}</span>`;
+  } else {
+    const n = Math.min(target, Math.max(0, streak || 0));
+    const pips = Array.from({length: target}, (_, i) => `<i class="mpip${i < n ? " on" : ""}"></i>`).join("");
+    html += `<span class="mpips" aria-label="${n}/${target}">${pips}</span><span>${n}/${target}</span>`;
+  }
+  if(inVault) html += `<span class="vfocus">${fr ? "Priorité erreurs" : "Vault focus"}</span>`;
+  return html;
+}
+function pulseCard(el){
+  if(!el) return;
+  el.classList.remove("card-swap");
+  void el.offsetWidth;
+  el.classList.add("card-swap");
 }
 
 /* ================= VOICE & AUDIO ================= */
@@ -1464,10 +1921,23 @@ function renderSources(){
   if($("srcPlan")) $("srcPlan").innerHTML = h;
 }
 
-/* ================= NAV ================= */
+/* ================= NAV + LIQUID GLASS PILL ================= */
+function syncNavPill(){
+  const nav = $("mainNav"), pill = $("navPill");
+  if(!nav || !pill) return;
+  const act = nav.querySelector("button.act");
+  if(!act || !act.offsetWidth) return;
+  pill.style.width = act.offsetWidth + "px";
+  pill.style.transform = "translateX(" + act.offsetLeft + "px)";
+  nav.classList.add("pill-ready");
+}
+window.__bibSyncNavPill = syncNavPill;
+window.addEventListener("resize", syncNavPill);
+window.addEventListener("orientationchange", () => setTimeout(syncNavPill, 80));
 function showView(v){
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("act", s.id === "view-" + v));
   document.querySelectorAll("#mainNav button").forEach(b => b.classList.toggle("act", b.dataset.view === v));
+  syncNavPill();
   window.scrollTo({top:0, behavior:"smooth"});
   if(v === "home") renderHome();
   if(v === "fouten") renderErrors();
@@ -1483,6 +1953,25 @@ const THEME = {
   taal:"Taal & samenleven", opvoeding:"Opvoeding & onderwijs", zorg:"Gezondheidszorg", werk:"Werk & inkomen"
 };
 let knsQ = [], knsIdx = 0, knsMode = "learn", knsAnswered = false, knsScore = {ok:0, tot:0}, knsStreak = 0, knsExamLog = [];
+function smartOrderKns(pool){
+  const today = todayKey();
+  const mistMap = new Map(S.mistakes.filter(m => m.type === "kns").map(m => [m.id, m]));
+  const due = [], weak = [], unseen = [], mid = [], mast = [];
+  pool.forEach(q => {
+    const m = mistMap.get(q.n);
+    const st = S.knsStreak[q.n] || 0;
+    const seen = S.knsSeen[q.n];
+    if(m) due.push({q, prio: (m.okDays && m.okDays.includes(today) ? 0 : 100) + (m.count || 1)});
+    else if(knsLevel(q.n) >= 3) mast.push(q);
+    else if(seen && seen.tot > 0 && st < 2) weak.push(q);
+    else if(!seen || !seen.tot) unseen.push(q);
+    else mid.push(q);
+  });
+  due.sort((a,b) => b.prio - a.prio);
+  const core = [...due.map(x => x.q), ...shuffle(weak), ...shuffle(unseen), ...shuffle(mid)];
+  const extraMast = shuffle(mast).slice(0, Math.max(2, Math.ceil(core.length * 0.15)));
+  return core.length ? [...core, ...extraMast] : shuffle(pool);
+}
 function knsPool(){
   const th = $("knsTheme").value;
   let pool = KNS.filter(q => th === "all" || q.t === th);
@@ -1499,9 +1988,9 @@ function knsPool(){
       pool = KNS.filter(q => (th === "all" || q.t === th) && knsLevel(q.n) < 3);
       if(!pool.length) pool = KNS.filter(q => th === "all" || q.t === th);
     }
+    return smartOrderKns(pool);
   } else if(knsMode === "drill"){
-    pool = pool.filter(q => knsLevel(q.n) < 3);
-    if(!pool.length) pool = KNS.slice();
+    return smartOrderKns(pool);
   } else if(knsMode === "exam"){
     return shuffle(KNS.slice()).slice(0, 30);
   }
@@ -1513,62 +2002,102 @@ function startKns(mode, customQueue){
   document.querySelectorAll("#knsSeg button").forEach(b => b.classList.toggle("act", b.dataset.mode === knsMode));
   knsQ = customQueue || knsPool();
   knsIdx = 0; knsScore = {ok:0, tot:0}; knsStreak = 0; knsExamLog = [];
-  $("knsResult").style.display = "none"; $("knsCard").style.display = "block";
+  $("knsResult").style.display = "none"; $("knsCard").style.display = "";
   renderKnsQ(); renderKnsProg();
 }
 function renderKnsProg(){
   const mast = KNS.filter(q => knsLevel(q.n) >= 3).length, known = KNS.filter(q => knsLevel(q.n) >= 2).length;
-  $("knsProg").style.width = (known / KNS.length * 100) + "%";
+  $("knsProg").style.width = (mast / KNS.length * 100) + "%";
   $("knsProgTxt").innerHTML = isFr()
-    ? `<b>${mast}</b> maîtrisées (niv. 3) · <b>${known}</b> connues · <b>${KNS.length - known}</b> à apprendre. Réussis sur 2 jours différents = niv. 3.`
-    : `<b>${mast}</b> mastered (level 3) · <b>${known}</b> known · <b>${KNS.length - known}</b> to learn. Pass on 2 different days = level 3.`;
+    ? `<b>${mast}</b> maîtrisées (★) · <b>${known}</b> connues · <b>${KNS.length - known}</b> à apprendre · 5 justes d’affilée (ou 3 sur 2 jours) = ★ Maîtrisé.`
+    : `<b>${mast}</b> mastered (★) · <b>${known}</b> known · <b>${KNS.length - known}</b> to learn · 5 in a row (or 3 across 2 days) = ★ Mastered.`;
 }
 function currentKns(){ return knsQ[knsIdx]; }
+function setKnsFlipped(fl){
+  const fc = $("knsFlipCard"), fb = $("knsFlipBack");
+  if(fc) fc.classList.toggle("flipped", !!fl);
+  if(fb) fb.setAttribute("aria-hidden", fl ? "false" : "true");
+}
+window.__bibToggleKnsFlip = () => {
+  const fc = $("knsFlipCard");
+  if(knsMode === "learn" && fc) setKnsFlipped(!fc.classList.contains("flipped"));
+};
 function renderKnsQ(){
   const q = currentKns(); if(!q) return;
   knsAnswered = false;
+  const isLearn = knsMode === "learn";
+  const card = $("knsCard");
+  card.classList.toggle("is-flip", isLearn);
+  setKnsFlipped(false);
   $("knsTag").className = "tag " + q.t;
   $("knsTag").textContent = THEME[q.t] + " · Q" + q.n + "/100";
+  const inVault = S.mistakes.some(m => m.type === "kns" && m.id === q.n);
+  $("knsMastery").innerHTML = knsMode === "exam" ? "" : renderMasteryBadge(S.knsStreak[q.n] || 0, 5, knsLevel(q.n) >= 3, inVault);
   const _fig = $("knsFig"), _img = $("knsImg");
   if(q.img){ _img.src = q.img; _img.alt = knsMode === "exam" ? `KNS exam photo ${q.n}` : `Fotoboek photo Q${q.n}: ${THEME[q.t]}`; _fig.style.display = "block"; }
   else { _fig.style.display = "none"; _img.removeAttribute("src"); }
   $("knsQ").textContent = q.q;
   $("knsCount").textContent = (knsIdx + 1) + " / " + knsQ.length + (knsMode === "exam" ? (isFr() ? " · simulation" : " · exam sim") : "");
-  const opts = [{t:q.a, ok:q.c===0}, {t:q.b, ok:q.c===1}];
-  const disp = knsMode === "learn" ? opts : shuffle(opts);
-  $("knsOpts").innerHTML = disp.map((o,i) => `<button type="button" class="opt" data-ok="${o.ok?1:0}"><span class="letter">${i===0?"A":"B"}</span><span>${esc(o.t)}</span></button>`).join("");
-  document.querySelectorAll("#knsOpts .opt").forEach(b => b.onclick = () => answerKns(b, q));
+  const correct = [q.a, q.b][q.c];
+  const hook = q[isFr() ? "hook_fr" : "hook_en"] || q.hook_en || "";
+  $("knsFlipCue").style.display = isLearn ? "flex" : "none";
+  $("knsBackAns").textContent = correct;
+  const bh = $("knsBackHook");
+  if(hook){ bh.textContent = hook; bh.style.display = "block"; } else { bh.style.display = "none"; }
+  if(isLearn){
+    $("knsOpts").style.display = "none";
+    $("knsOpts").innerHTML = "";
+  } else {
+    $("knsOpts").style.display = "grid";
+    const opts = [{t:q.a, ok:q.c===0}, {t:q.b, ok:q.c===1}];
+    const disp = shuffle(opts);
+    $("knsOpts").innerHTML = disp.map((o,i) => `<button type="button" class="opt" data-ok="${o.ok?1:0}"><span class="letter">${i===0?"A":"B"}</span><span>${esc(o.t)}</span></button>`).join("");
+    document.querySelectorAll("#knsOpts .opt").forEach(b => b.onclick = () => answerKns(b, q));
+  }
   const fb = $("knsFb"); fb.className = "feedback"; fb.style.display = "none"; fb.innerHTML = "";
-  $("knsNext").style.display = "none"; $("knsResult").style.display = "none"; $("knsCard").style.display = "block";
+  $("knsNext").style.display = "none"; $("knsResult").style.display = "none"; card.style.display = "";
+  pulseCard(card);
 }
-function answerKns(btn, q){
-  if(knsAnswered) return; knsAnswered = true;
-  const ok = btn.dataset.ok === "1", today = todayKey();
-  const isExam = knsMode === "exam";
-  knsScore.tot++;
+function recordKnsOutcome(q, ok, isExam){
+  const today = todayKey();
   const prevLevel = knsLevel(q.n);
   S.knsSeen[q.n] = S.knsSeen[q.n] || {ok:0, tot:0, lastDay:""};
-  const sameDayMastered = (prevLevel >= 3 && S.knsSeen[q.n].lastDay === today);
+  const prevLastDay = S.knsSeen[q.n].lastDay || "";
+  const sameDayMastered = (prevLevel >= 3 && prevLastDay === today);
   S.knsSeen[q.n].tot++;
-
+  let becameMastered = false;
   if(ok){
     knsScore.ok++; knsStreak++;
-    if(!sameDayMastered) awardXP(10);
     S.knsSeen[q.n].ok++;
+    const ns = (S.knsStreak[q.n] || 0) + 1;
+    S.knsStreak[q.n] = ns;
     let nl = prevLevel;
-    if(prevLevel === 0) nl = 1;
-    else if(prevLevel === 1) nl = 2;
-    else if(prevLevel === 2 && S.knsSeen[q.n].lastDay && S.knsSeen[q.n].lastDay !== today) nl = 3;
+    if(ns >= 5 || (ns >= 3 && prevLastDay && prevLastDay !== today)) nl = 3;
+    else if(ns >= 2) nl = Math.max(prevLevel, 2);
+    else nl = Math.max(prevLevel, 1);
     S.kns[q.n] = nl;
-    if(nl === 3 && prevLevel < 3) awardXP(25);
+    becameMastered = (nl === 3 && prevLevel < 3);
+    if(becameMastered) awardXP(25, isFr() ? "★ Maîtrisé ! +25 XP" : "★ Mastered! +25 XP");
+    else if(!sameDayMastered) awardXP(10);
     recordMistakePass("kns", q.n);
   } else {
     knsStreak = 0;
+    S.knsStreak[q.n] = 0;
     S.kns[q.n] = 0;
     if(!isExam) addMistake("kns", q.n, q.q, (isFr() ? "Réponse : " : "Correct: ") + [q.a, q.b][q.c]);
   }
   S.knsSeen[q.n].lastDay = today;
   save(); if(!isExam) updateErrBadge(); renderKnsProg();
+  return becameMastered;
+}
+function answerKns(btn, q){
+  if(knsAnswered) return; knsAnswered = true;
+  const ok = btn.dataset.ok === "1";
+  const isExam = knsMode === "exam";
+  knsScore.tot++;
+  recordKnsOutcome(q, ok, isExam);
+  const inVault = S.mistakes.some(m => m.type === "kns" && m.id === q.n);
+  if(!isExam) $("knsMastery").innerHTML = renderMasteryBadge(S.knsStreak[q.n] || 0, 5, knsLevel(q.n) >= 3, inVault);
 
   if(isExam){
     knsExamLog.push({q, ok, picked: btn.querySelector("span:last-child").textContent});
@@ -1591,6 +2120,29 @@ function answerKns(btn, q){
   $("knsNext").style.display = "inline-flex";
   $("knsNext").textContent = knsIdx < knsQ.length - 1 ? (tr("next") + " ›") : (isFr() ? "Terminer" : "Finish");
 }
+$("knsFlipFront").onclick = e => {
+  if(knsMode !== "learn" || e.target.closest("button")) return;
+  setKnsFlipped(true);
+  playSound("click");
+};
+$("knsFlipBackBtn").onclick = e => { e.stopPropagation(); setKnsFlipped(false); };
+$("knsBackListen").onclick = e => { e.stopPropagation(); const q = currentKns(); if(q) speak([q.a, q.b][q.c], 0.8); };
+$("knsLearnGot").onclick = e => {
+  e.stopPropagation();
+  const q = currentKns(); if(!q) return;
+  knsScore.tot++;
+  recordKnsOutcome(q, true, false);
+  playSound("correct");
+  if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); } else finishKns();
+};
+$("knsLearnAgain").onclick = e => {
+  e.stopPropagation();
+  const q = currentKns(); if(!q) return;
+  knsScore.tot++;
+  recordKnsOutcome(q, false, false);
+  playSound("wrong");
+  if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); } else finishKns();
+};
 $("knsNext").onclick = () => { if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); } else finishKns(); };
 function finishKns(){
   $("knsCard").style.display = "none"; const r = $("knsResult"); r.style.display = "block";
@@ -1620,10 +2172,11 @@ $("knsTheme").onchange = () => startKns(knsMode);
 $("knsShuffle").onclick = () => startKns(knsMode);
 $("knsListen").onclick = () => { const q = currentKns(); if(q) speak(q.q, 0.78); };
 function renderKnsBrowse(){
-  const lvNames = isFr() ? ["nouveau","en cours","connu","maîtrisé"] : ["new","learning","known","mastered"];
+  const lvNames = isFr() ? ["nouveau","en cours","connu","★ maîtrisé"] : ["new","learning","known","★ mastered"];
   $("knsBrowse").innerHTML = KNS.map(q => {
-    const l = knsLevel(q.n);
-    return `<button type="button" class="browitem" data-n="${q.n}">${q.img?`<img class="browthumb" src="${q.img}" alt="" loading="lazy">`:""}<span class="num">${q.n}</span><span><b>${esc(q.q)}</b><br><span class="small">${esc([q.a,q.b][q.c])}</span></span><span class="lv lv${l}">${lvNames[l]}</span></button>`;
+    const l = knsLevel(q.n), st = S.knsStreak[q.n] || 0;
+    const lbl = l >= 3 ? lvNames[3] : (st > 0 ? `${st}/5` : lvNames[l]);
+    return `<button type="button" class="browitem" data-n="${q.n}">${q.img?`<img class="browthumb" src="${q.img}" alt="" loading="lazy">`:""}<span class="num">${q.n}</span><span><b>${esc(q.q)}</b><br><span class="small">${esc([q.a,q.b][q.c])}</span></span><span class="lv lv${l}">${lbl}</span></button>`;
   }).join("");
   document.querySelectorAll(".browitem").forEach(el => el.onclick = () => {
     const n = +el.dataset.n;
@@ -1856,25 +2409,62 @@ function formatCompletionModel(q){
   return stem + " " + completionTail(q);
 }
 
+function smartOrderSpr(pool, prefix){
+  const today = todayKey();
+  const mistMap = new Map(S.mistakes.filter(m => m.type === "spreken").map(m => [m.id, m]));
+  const due = [], weak = [], unseen = [], mast = [];
+  pool.forEach(q => {
+    const key = prefix + q;
+    const m = mistMap.get(key);
+    const it = S.spr.items[key];
+    if(m) due.push({q, prio: (m.okDays && m.okDays.includes(today) ? 0 : 100) + (m.count || 1)});
+    else if(it && it.mastered) mast.push(q);
+    else if(it) weak.push(q);
+    else unseen.push(q);
+  });
+  due.sort((a,b) => b.prio - a.prio);
+  return [...due.map(x => x.q), ...shuffle(weak), ...shuffle(unseen), ...shuffle(mast)];
+}
+function renderSprProg(){
+  const fr = isFr();
+  const mastCount = Object.values(S.spr.items || {}).filter(x => x && x.mastered).length;
+  let pct = 0, txt = "";
+  if(sprMode === "sim"){
+    pct = Math.round(sprSimIdx / 22 * 100);
+    txt = fr ? `Simulation : <b>${sprSimIdx}/22</b> · score <b>${sprSimOk}/${sprSimTot}</b>` : `Exam sim: <b>${sprSimIdx}/22</b> · score <b>${sprSimOk}/${sprSimTot}</b>`;
+  } else if(sprMode === "klank"){
+    pct = 100;
+    txt = fr ? `Labo sons : <b>12</b> sons néerlandais clés · <b>${mastCount}</b> phrases orales maîtrisées (★).` : `Sound lab: <b>12</b> core Dutch sounds · <b>${mastCount}</b> speaking prompts mastered (★).`;
+  } else {
+    pct = sprList.length ? Math.round((sprIdx + 1) / sprList.length * 100) : 0;
+    txt = fr ? `Session : <b>${sprIdx + 1}/${sprList.length}</b> · <b>${mastCount}</b> maîtrisées (★ · 3 justes d’affilée).` : `Session: <b>${sprIdx + 1}/${sprList.length}</b> · <b>${mastCount}</b> mastered (★ · 3 in a row).`;
+  }
+  if($("sprProg")) $("sprProg").style.width = pct + "%";
+  if($("sprProgTxt")) $("sprProgTxt").innerHTML = txt;
+}
 function startSpr(mode, customList){
   sprMode = mode || sprMode; showView("spreken");
   document.querySelectorAll("#sprSeg button").forEach(b => b.classList.toggle("act", b.dataset.mode === sprMode));
   $("sprKlank").style.display = sprMode === "klank" ? "block" : "none";
   $("sprSimCard").style.display = sprMode === "sim" ? "block" : "none";
   $("sprMain").style.display = (sprMode === "va" || sprMode === "aanvul") ? "block" : "none";
-  if(sprMode === "va"){ sprList = customList || shuffle(VA); sprIdx = 0; renderSprQ(); }
-  if(sprMode === "aanvul"){ sprList = customList || shuffle(AANVUL); sprIdx = 0; renderSprQ(); }
-  if(sprMode === "klank") renderKlank();
-  if(sprMode === "sim") startSprSim();
+  if(sprMode === "va"){ sprList = customList || smartOrderSpr(VA, "va:"); sprIdx = 0; renderSprQ(); }
+  if(sprMode === "aanvul"){ sprList = customList || smartOrderSpr(AANVUL, "av:"); sprIdx = 0; renderSprQ(); }
+  if(sprMode === "klank"){ renderKlank(); renderSprProg(); }
+  if(sprMode === "sim"){ startSprSim(); renderSprProg(); }
 }
 function renderSprQ(){
   const q = sprList[sprIdx]; if(!q) return;
   sprAdeq = null; sprPron = null; resetSprScores();
   const fr = isFr();
+  const key = (sprMode === "va" ? "va:" : "av:") + q;
+  const st = S.spr.items[key] || {};
+  const inVault = S.mistakes.some(m => m.type === "spreken" && m.id === key);
   $("sprQ").textContent = q;
   $("sprTag").textContent = sprMode === "va"
     ? `Vraag & Antwoord · pool (${VA.length})`
     : `Aanvulzin · pool (${AANVUL.length})`;
+  if($("sprMastery")) $("sprMastery").innerHTML = renderMasteryBadge(st.streak || 0, 3, !!st.mastered, inVault);
   $("sprCount").textContent = (sprIdx + 1) + " / " + sprList.length;
   $("sprHint").innerHTML = sprMode === "va"
     ? (fr ? "Réponds en 1–2 phrases courtes avec tes faits personnels. <b>Toute réponse plausible marque des points.</b>" : "Answer in 1–2 short sentences using your personal facts. <b>Any plausible answer scores.</b>")
@@ -1882,6 +2472,8 @@ function renderSprQ(){
   $("sprModel").className = "feedback ok"; $("sprModel").style.display = "none"; $("sprModel").innerHTML = "";
   $("sprType").value = ""; const pl = $("recPlay"); pl.style.display = "none"; pl.removeAttribute("src");
   $("sprSave").disabled = true; $("sprFb").className = "feedback"; $("sprFb").style.display = "none";
+  renderSprProg();
+  pulseCard($("sprCard"));
 }
 function resetSprScores(){ document.querySelectorAll("#sprAdeq button,#sprPron button").forEach(b => b.className = ""); }
 function bindSprScore(id, setter){
@@ -1907,15 +2499,27 @@ $("sprModelBtn").onclick = () => {
   speak(ans, 0.82);
 };
 $("sprSave").onclick = () => {
-  const a = sprAdeq, p = (sprAdeq === 0 ? 0 : sprPron), fr = isFr();
+  const a = sprAdeq, p = (sprAdeq === 0 ? 0 : sprPron), fr = isFr(), today = todayKey();
   S.spr.pts += a + p; S.spr.max += 2;
-  awardXP(a + p === 2 ? 15 : (a + p === 1 ? 5 : 0));
   const q = sprList[sprIdx];
   const key = (sprMode === "va" ? "va:" : "av:") + q;
-  S.spr.items[key] = {a, p};
+  const prev = S.spr.items[key] || {streak:0, lastDay:"", mastered:false};
+  const wasMast = !!prev.mastered;
+  let ns = prev.streak || 0, mast = wasMast;
+  if(a === 1 && p === 1){
+    ns++;
+    if(ns >= 3 || (ns >= 2 && prev.lastDay && prev.lastDay !== today)) mast = true;
+  } else if(a === 0){
+    ns = 0; mast = false;
+  }
+  S.spr.items[key] = {a, p, streak:ns, lastDay:today, mastered:mast};
+  if(mast && !wasMast) awardXP(20, fr ? "★ Maîtrisé ! +20 XP" : "★ Mastered! +20 XP");
+  else awardXP(a + p === 2 ? 15 : (a + p === 1 ? 5 : 0));
   if(a === 0) addMistake("spreken", key, q, (fr ? "Modèle : " : "Model: ") + (sprMode === "va" ? modelAnswer(q) : formatCompletionModel(q)));
   else recordMistakePass("spreken", key);
-  save(); renderHome();
+  save(); renderHome(); renderSprProg();
+  const inVault = S.mistakes.some(m => m.type === "spreken" && m.id === key);
+  if($("sprMastery")) $("sprMastery").innerHTML = renderMasteryBadge(ns, 3, mast, inVault);
   const fb = $("sprFb"); fb.className = "feedback show " + ((a + p) >= 1 ? "ok" : "no"); fb.style.display = "block";
   fb.innerHTML = `<b class="t">${(a+p)===2 ? (tr("adeq1")+" + "+tr("pron1")) : ("Points: "+(a+p)+" / 2")}</b>` +
     (a === 0 ? (fr ? "Adéquation 0 = prononciation 0 à l’examen. Gagne du temps (« Even denken… ») puis donne une phrase plausible." : "Adequacy 0 means pronunciation also counts 0 in the exam. Stall (“Even denken…”) then give any fitting sentence.")
@@ -2030,6 +2634,7 @@ function renderSprSimItem(){
     S.spr.pts += pts; S.spr.max += 2; save();
     if(a === 0) addMistake("spreken", (it.kind === "va" ? "va:" : "av:") + it.q, it.q, (fr?"Modèle : ":"Model: ") + ans);
     sprSimIdx++;
+    renderSprProg();
     if(sprSimIdx >= sprSim.length) finishSprSim(); else renderSprSimItem();
   };
 }
@@ -2047,6 +2652,35 @@ function finishSprSim(){
 /* ================= LEZEN ================= */
 let readMode = "train", readQs = [], readIdx = 0, readAnswered = false, readScore = {ok:0, tot:0}, readTimerInt = null, readExam = false, readExamLog = [];
 function allReadItems(){ const out = []; READ.forEach(t => t.qs.forEach((q, qi) => out.push({t, q, qi, id: t.id + "_" + qi}))); return out; }
+function smartOrderRead(items){
+  const today = todayKey();
+  const mistMap = new Map(S.mistakes.filter(m => m.type === "lezen").map(m => [m.id, m]));
+  const due = [], weak = [], unseen = [], mast = [];
+  items.forEach(it => {
+    const m = mistMap.get(it.id);
+    const st = S.read[it.id];
+    if(m) due.push({it, prio: (m.okDays && m.okDays.includes(today) ? 0 : 100) + (m.count || 1)});
+    else if(st && st.mastered) mast.push(it);
+    else if(st && st.tot > 0) weak.push(it);
+    else unseen.push(it);
+  });
+  due.sort((a,b) => b.prio - a.prio);
+  return [...due.map(x => x.it), ...shuffle(weak), ...shuffle(unseen), ...shuffle(mast)];
+}
+function highlightProof(text, why){
+  const safe = esc(text);
+  const toks = new Set();
+  const qRe = /['"‘’“”«»]([^'"‘’“”«»]{3,42})['"‘’“”«»]/g;
+  let m;
+  while((m = qRe.exec(why || "")) !== null){ toks.add(m[1].trim()); }
+  const numRe = /\b(?:€\s?\d+(?:[.,]\d+)?|\d{1,2}[:.]\d{2}|\d+\s?(?:minuten|uur|euro|dagen|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\b/gi;
+  while((m = numRe.exec(why || "")) !== null){ toks.add(m[0].trim()); }
+  const list = [...toks].filter(t => t.length >= 3).sort((a,b) => b.length - a.length).slice(0, 6);
+  if(!list.length) return safe;
+  const pat = list.map(t => esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  try{ return safe.replace(new RegExp("(" + pat + ")", "gi"), '<mark class="clue-hi">$1</mark>'); }
+  catch(e){ return safe; }
+}
 function startRead(mode, customQueue){
   readMode = mode || readMode; readExam = (readMode === "exam"); showView("lezen");
   document.querySelectorAll("#readSeg button").forEach(b => b.classList.toggle("act", b.dataset.mode === readMode));
@@ -2068,10 +2702,12 @@ function startRead(mode, customQueue){
           $("readNotice").textContent = isFr()
             ? "Aucune erreur de Lecture dans ton Coffre — série de 8 questions d’entraînement lancée."
             : "No Reading mistakes in your Vault yet — showing 8 practice questions instead.";
-          items = shuffle(allReadItems()).slice(0, 8);
+          items = smartOrderRead(allReadItems()).slice(0, 8);
+        } else {
+          items = smartOrderRead(items);
         }
       } else {
-        items = shuffle(items);
+        items = smartOrderRead(items);
       }
     }
   } else {
@@ -2082,9 +2718,12 @@ function startRead(mode, customQueue){
 }
 function renderReadProg(){
   const r = readReadyStats();
+  const mast = Object.values(S.read || {}).filter(x => x && x.mastered).length;
+  const pct = readQs.length ? Math.round((readIdx + (readAnswered ? 1 : 0)) / readQs.length * 100) : 0;
+  if($("readProg")) $("readProg").style.width = pct + "%";
   $("readProgTxt").innerHTML = isFr()
-    ? `Entraînement : <b>${r.ok} / ${r.tot}</b> justes${r.tot?` (${r.pct}%)`:""} · Objectif : <b>17/19</b> (note 6,0 ≈ 14/19).`
-    : `Training so far: <b>${r.ok} / ${r.tot}</b> correct${r.tot?` (${r.pct}%)`:""} · Target: <b>17/19</b> (6.0 pass ≈ 14/19).`;
+    ? `Entraînement : <b>${r.ok} / ${r.tot}</b> justes${r.tot?` (${r.pct}%)`:""} · <b>${mast}</b> maîtrisées (★) · Objectif : <b>17/19</b>.`
+    : `Training so far: <b>${r.ok} / ${r.tot}</b> correct${r.tot?` (${r.pct}%)`:""} · <b>${mast}</b> mastered (★) · Target: <b>17/19</b>.`;
 }
 function startReadTimer(sec){
   let left = sec; const el = $("readTimer");
@@ -2102,6 +2741,9 @@ function renderReadQ(){
   const it = readQs[readIdx]; if(!it) return; readAnswered = false;
   $("readTag").className = "tag land";
   $("readTag").textContent = readExam ? (isFr() ? "Simulation" : "Exam sim") : `Tekst ${readIdx+1}/${readQs.length}`;
+  const st = S.read[it.id] || {};
+  const inVault = S.mistakes.some(m => m.type === "lezen" && m.id === it.id);
+  if($("readMastery")) $("readMastery").innerHTML = readExam ? "" : renderMasteryBadge(st.streak || 0, 3, !!st.mastered, inVault);
   $("readCount").textContent = (readIdx + 1) + " / " + readQs.length;
   $("readTitle").textContent = it.t.title; $("readCtx").textContent = it.t.ctx;
   $("readText").textContent = it.t.text; $("readQ").textContent = it.q.q;
@@ -2110,15 +2752,31 @@ function renderReadQ(){
   document.querySelectorAll("#readOpts .opt").forEach(b => b.onclick = () => answerRead(b, it));
   const fb = $("readFb"); fb.className = "feedback"; fb.style.display = "none"; fb.innerHTML = "";
   $("readNext").style.display = "none";
+  renderReadProg();
+  pulseCard($("readCard"));
 }
 function answerRead(btn, it){
   if(readAnswered) return; readAnswered = true;
-  const ok = btn.dataset.ok === "1", fr = isFr();
-  readScore.tot++; if(ok){ readScore.ok++; awardXP(10); }
-  S.read[it.id] = S.read[it.id] || {ok:0, tot:0}; S.read[it.id].tot++;
-  if(ok){ S.read[it.id].ok++; recordMistakePass("lezen", it.id); }
-  else if(!readExam){ addMistake("lezen", it.id, it.q.q, (fr?"Réponse : ":"Correct: ") + it.q.o[it.q.c] + " · " + it.t.title); }
+  const ok = btn.dataset.ok === "1", fr = isFr(), today = todayKey();
+  readScore.tot++;
+  S.read[it.id] = S.read[it.id] || {ok:0, tot:0, streak:0, lastDay:"", mastered:false};
+  const st = S.read[it.id], prevLastDay = st.lastDay || "", wasMast = !!st.mastered;
+  st.tot++;
+  if(ok){
+    readScore.ok++; st.ok++;
+    st.streak = (st.streak || 0) + 1;
+    if(st.streak >= 3 || (st.streak >= 2 && prevLastDay && prevLastDay !== today)) st.mastered = true;
+    if(st.mastered && !wasMast) awardXP(20, fr ? "★ Maîtrisé ! +20 XP" : "★ Mastered! +20 XP");
+    else awardXP(10);
+    recordMistakePass("lezen", it.id);
+  } else {
+    st.streak = 0; st.mastered = false;
+    if(!readExam){ addMistake("lezen", it.id, it.q.q, (fr?"Réponse : ":"Correct: ") + it.q.o[it.q.c] + " · " + it.t.title); }
+  }
+  st.lastDay = today;
   save(); if(!readExam) updateErrBadge(); renderReadProg();
+  const inVault = S.mistakes.some(m => m.type === "lezen" && m.id === it.id);
+  if(!readExam && $("readMastery")) $("readMastery").innerHTML = renderMasteryBadge(st.streak || 0, 3, !!st.mastered, inVault);
 
   if(readExam){
     readExamLog.push({it, ok});
@@ -2130,8 +2788,9 @@ function answerRead(btn, it){
     document.querySelectorAll("#readOpts .opt").forEach(b => { b.disabled = true; if(b.dataset.ok === "1") b.classList.add("good"); });
     if(!ok) btn.classList.add("bad");
     const why = fr ? it.q.why_fr : it.q.why_en;
+    $("readText").innerHTML = highlightProof(it.t.text, why);
     const fb = $("readFb"); fb.className = "feedback show " + (ok ? "ok" : "no"); fb.style.display = "block";
-    fb.innerHTML = `<b class="t">${ok ? (fr?"Juste — preuve trouvée dans le texte.":"Correct — proof found in the text.") : ((fr?"Bonne réponse : ":"Correct: ") + esc(it.q.o[it.q.c]))}</b> ${esc(why)}<div class="hook">${fr?"Astuce : repère le mot-clé de la question dans le texte. Les pièges réutilisent des vrais mots du texte pour répondre à une autre question.":"Tip: match the question’s keyword in the text. Distractors reuse real words from the text to answer a different question."}</div>`;
+    fb.innerHTML = `<b class="t">${ok ? (fr?"Juste — preuve surlignée dans le texte.":"Correct — proof highlighted in the text.") : ((fr?"Bonne réponse : ":"Correct: ") + esc(it.q.o[it.q.c]))}</b> ${esc(why)}<div class="hook">${fr?"Astuce : repère le mot-clé de la question dans le texte. Les pièges réutilisent des vrais mots du texte pour répondre à une autre question.":"Tip: match the question’s keyword in the text. Distractors reuse real words from the text to answer a different question."}</div>`;
   }
   $("readNext").style.display = "inline-flex";
   $("readNext").textContent = readIdx < readQs.length - 1 ? (tr("next2") + " ›") : (fr ? "Terminer" : "Finish");
@@ -2164,30 +2823,77 @@ document.querySelectorAll("#readSeg button").forEach(b => b.onclick = () => star
 /* Exact match for all 12 pre-generated audio/read_r*.mp3 files! */
 $("readListen").onclick = () => { const it = readQs[readIdx]; if(it) speak(it.t.text, 0.85); };
 
-/* ================= MISTAKE VAULT VIEW ================= */
+/* ================= MISTAKE VAULT VIEW & MILESTONES ================= */
+let errFilter = "all";
+const MILE_IC = {
+  flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 6 5.5 6 10a6 6 0 1 1-12 0c0-2.5 1.3-4.6 3-6.2 0 1.8 1 2.7 2 2.7C11 7 11.4 4.8 12 3z"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>'
+};
+function renderMilestones(){
+  const grid = $("mileGrid"); if(!grid) return;
+  const fr = isFr();
+  const knsMast = KNS.filter(q => knsLevel(q.n) >= 3).length;
+  const readMast = Object.values(S.read || {}).filter(x => x && x.mastered).length;
+  const sprMast = Object.values(S.spr.items || {}).filter(x => x && x.mastered).length;
+  const readBest = S.sims.some(x => x.type === "lezen" && x.tot >= 19 && x.ok >= 17);
+  const sprBest = S.sims.some(x => x.type === "spreken" && x.tot >= 44 && x.ok >= 35);
+  const items = [
+    {ic:MILE_IC.flame, on:(S.streak && S.streak.longest >= 1), t:fr?"Première flamme":"First Flame", s:fr?"1 jour validé":"1 day checked in"},
+    {ic:MILE_IC.flame, on:(S.streak && S.streak.longest >= 7), t:fr?"Série de 7 jours":"7-Day Streak", s:fr?`${(S.streak&&S.streak.longest)||0} / 7 jours`:`${(S.streak&&S.streak.longest)||0} / 7 days`},
+    {ic:MILE_IC.star, on:knsMast >= 25, t:fr?"25 KNS maîtrisées":"25 KNS Mastered", s:`${knsMast} / 25`},
+    {ic:MILE_IC.check, on:knsMast >= 100, t:fr?"100 KNS maîtrisées":"100 KNS Mastered", s:`${knsMast} / 100`},
+    {ic:MILE_IC.book, on:readBest || readMast >= 10, t:fr?"Lecture prête":"Reading Ready", s:readBest ? "≥17/19 sim" : `${readMast} / 10 ★`},
+    {ic:MILE_IC.mic, on:sprBest || sprMast >= 15, t:fr?"Oral prêt":"Speaking Ready", s:sprBest ? "≥80% sim" : `${sprMast} / 15 ★`}
+  ];
+  grid.innerHTML = items.map(m => `<div class="mile${m.on?" earned":""}"><span class="mic">${m.ic}</span><div><b>${esc(m.t)}</b><span>${esc(m.s)}</span></div></div>`).join("");
+}
 function renderErrors(){
-  const box = $("errList"), fr = isFr();
+  const box = $("errList"), fr = isFr(), today = todayKey();
   const hasErr = S.mistakes.length > 0;
   $("errRetryAll").disabled = !hasErr;
   $("errClear").disabled = !hasErr;
+  document.querySelectorAll("#errSeg button").forEach(b => {
+    const f = b.dataset.f;
+    b.classList.toggle("act", f === errFilter);
+    const cnt = f === "all" ? S.mistakes.length : S.mistakes.filter(m => m.type === f).length;
+    const base = f === "all" ? tr("err_all") : f === "kns" ? "KNS" : f === "lezen" ? tr("nav_read") : tr("nav_spr");
+    b.textContent = cnt ? `${base} (${cnt})` : base;
+  });
+  renderMilestones();
   if(!hasErr){
     box.innerHTML = `<div class="card center"><h2>${fr?"Coffre vide":"Vault empty"}</h2><p>${fr?"Aucune erreur enregistrée. Fais un entraînement KNS — toute erreur arrivera ici.":"No mistakes recorded yet. Do a KNS drill — anything you miss lands here for 2-day spaced retry."}</p><div class="mt"><button type="button" class="btn" id="errStartKns">${fr?"Lancer KNS":"Start KNS drill"}</button></div></div>`;
     $("errStartKns").onclick = () => startKns("drill");
     return;
   }
-  box.innerHTML = S.mistakes.map((m, i) => {
-    const daysDone = Array.isArray(m.okDays) ? m.okDays.length : 0;
+  const shown = errFilter === "all" ? S.mistakes : S.mistakes.filter(m => m.type === errFilter);
+  if(!shown.length){
+    box.innerHTML = `<div class="card center"><p>${fr?"Aucune erreur dans cette catégorie.":"No mistakes in this category."}</p></div>`;
+    return;
+  }
+  box.innerHTML = shown.map(m => {
+    const idx = S.mistakes.indexOf(m);
+    const okDays = Array.isArray(m.okDays) ? m.okDays : [];
+    const passedToday = okDays.includes(today);
     const tagCls = m.type === "kns" ? "land" : m.type === "lezen" ? "zorg" : "taal";
     const typeLbl = {kns:"KNS", lezen:"Lezen", spreken:"Spreken"}[m.type] || m.type;
-    return `<div class="mistake"><div class="card-head"><span class="tag ${tagCls}">${typeLbl}</span><span class="small">×${m.count} · ${daysDone}/2 ${fr?"jours":"days"}</span><div class="btn-row" style="margin-left:auto"><button type="button" class="btn secondary" data-retry="${i}">${fr?"↻ Retenter":"↻ Retry"}</button><button type="button" class="btn secondary" data-done="${i}">${fr?"Maîtrisé":"Mastered"}</button></div></div><div class="mt"><b>${esc(m.label)}</b></div><div class="small">${esc(m.sub || "")}</div></div>`;
+    const statusChip = passedToday
+      ? `<span class="mbadge">${fr?"Réussi aujourd’hui · à revoir demain":"Passed today · retry tomorrow"}</span>`
+      : `<span class="vfocus">${fr?"À revoir aujourd’hui":"Due today"}</span>`;
+    return `<div class="mistake"><div class="card-head"><span class="tag ${tagCls}">${typeLbl}</span>${statusChip}<span class="small">×${m.count} · ${okDays.length}/2 ${fr?"jours":"days"}</span><div class="btn-row" style="margin-left:auto"><button type="button" class="btn secondary" data-retry="${idx}">${fr?"↻ Retenter":"↻ Retry"}</button><button type="button" class="btn secondary" data-done="${idx}">${fr?"Maîtrisé":"Mastered"}</button></div></div><div class="mt"><b>${esc(m.label)}</b></div><div class="small">${esc(m.sub || "")}</div></div>`;
   }).join("");
   box.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => retryMistake(S.mistakes[+b.dataset.retry]));
   box.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
     const m = S.mistakes[+b.dataset.done];
-    if(m && m.type === "kns"){ S.kns[m.id] = 3; save(); }
+    if(m && m.type === "kns"){ S.kns[m.id] = 3; S.knsStreak[m.id] = 5; save(); }
+    if(m && m.type === "lezen"){ S.read[m.id] = Object.assign(S.read[m.id] || {ok:1,tot:1}, {streak:3, mastered:true}); save(); }
+    if(m && m.type === "spreken"){ S.spr.items[m.id] = Object.assign(S.spr.items[m.id] || {a:1,p:1}, {streak:3, mastered:true}); save(); }
     if(m) clearMistake(m.type, m.id);
   });
 }
+document.querySelectorAll("#errSeg button").forEach(b => b.onclick = () => { errFilter = b.dataset.f; renderErrors(); });
 function retryMistake(m){
   if(!m) return;
   if(m.type === "kns"){
@@ -2286,12 +2992,156 @@ $("printBtn").onclick = () => window.print();
   if(el){ el.value = S.pf[key] || ""; el.oninput = () => { S.pf[key] = el.value; save(); }; }
 });
 
+/* ================= SERVERLESS PC <-> IPHONE SYNC ================= */
+function b64uEncode(bytes){
+  let bin = "";
+  for(let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64uDecode(str){
+  let s = str.replace(/-/g, "+").replace(/_/g, "/");
+  while(s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function encodeSyncPayload(){
+  const payload = {v:4, ts:Date.now(), lang:LANG, theme:document.documentElement.dataset.theme || "dark", S};
+  const raw = new TextEncoder().encode(JSON.stringify(payload));
+  if(typeof CompressionStream !== "undefined"){
+    try{
+      const cs = new CompressionStream("deflate-raw");
+      const w = cs.writable.getWriter();
+      w.write(raw); w.close();
+      const buf = await new Response(cs.readable).arrayBuffer();
+      return "BIB4Z:" + b64uEncode(new Uint8Array(buf));
+    }catch(e){}
+  }
+  return "BIB4U:" + b64uEncode(raw);
+}
+async function decodeSyncInput(rawText){
+  let t = String(rawText || "").trim();
+  if(!t) throw new Error("Empty");
+  const hashIdx = t.indexOf("#sync=");
+  if(hashIdx !== -1) t = decodeURIComponent(t.slice(hashIdx + 6).split(/[&\s]/)[0]);
+  if(t.startsWith("{")){
+    const obj = JSON.parse(t);
+    return obj && obj.S ? obj : {v:4, S:obj};
+  }
+  if(t.startsWith("BIB4Z:")){
+    if(typeof DecompressionStream === "undefined") throw new Error("DecompressionStream unavailable");
+    const bytes = b64uDecode(t.slice(6));
+    const ds = new DecompressionStream("deflate-raw");
+    const w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    const text = await new Response(ds.readable).text();
+    return JSON.parse(text);
+  }
+  if(t.startsWith("BIB4U:")){
+    const bytes = b64uDecode(t.slice(6));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  throw new Error("Invalid format");
+}
+function mergeProgress(inc){
+  if(!inc || typeof inc !== "object") return;
+  const a = S, b = inc;
+  a.kns = a.kns || {}; a.knsStreak = a.knsStreak || {}; a.knsSeen = a.knsSeen || {};
+  Object.keys(b.kns || {}).forEach(k => { a.kns[k] = Math.max(a.kns[k] || 0, b.kns[k] || 0); });
+  Object.keys(b.knsStreak || {}).forEach(k => { a.knsStreak[k] = Math.max(a.knsStreak[k] || 0, b.knsStreak[k] || 0); });
+  Object.keys(b.knsSeen || {}).forEach(k => {
+    const x = a.knsSeen[k] || {ok:0, tot:0, lastDay:""}, y = b.knsSeen[k] || {};
+    a.knsSeen[k] = {ok:Math.max(x.ok||0, y.ok||0), tot:Math.max(x.tot||0, y.tot||0), lastDay:[x.lastDay||"", y.lastDay||""].sort().pop()};
+  });
+  a.read = a.read || {};
+  Object.keys(b.read || {}).forEach(k => {
+    const x = a.read[k] || {ok:0, tot:0, streak:0, lastDay:"", mastered:false}, y = b.read[k] || {};
+    a.read[k] = {ok:Math.max(x.ok||0, y.ok||0), tot:Math.max(x.tot||0, y.tot||0), streak:Math.max(x.streak||0, y.streak||0), lastDay:[x.lastDay||"", y.lastDay||""].sort().pop(), mastered:!!(x.mastered || y.mastered)};
+  });
+  a.spr = a.spr || {pts:0, max:0, items:{}}; a.spr.items = a.spr.items || {};
+  if(b.spr){
+    a.spr.pts = Math.max(a.spr.pts || 0, b.spr.pts || 0);
+    a.spr.max = Math.max(a.spr.max || 0, b.spr.max || 0);
+    Object.keys(b.spr.items || {}).forEach(k => {
+      const x = a.spr.items[k] || {a:0, p:0, streak:0, lastDay:"", mastered:false}, y = b.spr.items[k] || {};
+      a.spr.items[k] = {a:Math.max(x.a||0, y.a||0), p:Math.max(x.p||0, y.p||0), streak:Math.max(x.streak||0, y.streak||0), lastDay:[x.lastDay||"", y.lastDay||""].sort().pop(), mastered:!!(x.mastered || y.mastered)};
+    });
+  }
+  const daySet = new Set([...(a.streakDays || []), ...(b.streakDays || [])].filter(Boolean));
+  a.streakDays = [...daySet].sort().slice(-90);
+  if(a.streakDays.length){
+    const last = a.streakDays[a.streakDays.length - 1];
+    let run = 1;
+    for(let i = a.streakDays.length - 2; i >= 0; i--){
+      const d1 = new Date(a.streakDays[i] + "T00:00:00"), d2 = new Date(a.streakDays[i + 1] + "T00:00:00");
+      if(Math.round((d2 - d1) / 86400000) === 1) run++; else break;
+    }
+    a.streak = {n:Math.max(run, (b.streak && b.streak.last === last ? b.streak.n : 0)), last, longest:Math.max(run, (a.streak && a.streak.longest) || 0, (b.streak && b.streak.longest) || 0)};
+  }
+  a.xp = Math.max(a.xp || 0, b.xp || 0);
+  if(b.xpDay && b.xpDay.date){
+    if(!a.xpDay || !a.xpDay.date || b.xpDay.date > a.xpDay.date) a.xpDay = {date:b.xpDay.date, pts:b.xpDay.pts || 0};
+    else if(b.xpDay.date === a.xpDay.date) a.xpDay.pts = Math.max(a.xpDay.pts || 0, b.xpDay.pts || 0);
+  }
+  const fds = [a.firstDay, b.firstDay, ...(a.streakDays || [])].filter(Boolean).sort();
+  if(fds.length) a.firstDay = fds[0];
+  ["daily", "check", "exempt"].forEach(k => {
+    a[k] = a[k] || {};
+    Object.keys(b[k] || {}).forEach(sub => {
+      if(typeof b[k][sub] === "object" && b[k][sub] !== null){
+        a[k][sub] = Object.assign({}, a[k][sub] || {}, b[k][sub]);
+      } else if(b[k][sub]){
+        a[k][sub] = true;
+      }
+    });
+  });
+  a.pf = a.pf || {};
+  Object.keys(b.pf || {}).forEach(k => { if(!a.pf[k] && b.pf[k]) a.pf[k] = b.pf[k]; });
+  const mMap = new Map();
+  [...(a.mistakes || []), ...(b.mistakes || [])].forEach(m => {
+    const key = m.type + "::" + m.id;
+    if(!mMap.has(key)) mMap.set(key, Object.assign({}, m, {okDays:Array.isArray(m.okDays) ? m.okDays.slice() : []}));
+    else {
+      const ex = mMap.get(key);
+      ex.count = Math.max(ex.count || 1, m.count || 1);
+      ex.okDays = [...new Set([...(ex.okDays || []), ...(m.okDays || [])])].sort();
+      ex.ts = Math.max(ex.ts || 0, m.ts || 0);
+    }
+  });
+  a.mistakes = [...mMap.values()].filter(m => (m.okDays || []).length < 2);
+  const simMap = new Map();
+  [...(a.sims || []), ...(b.sims || [])].forEach(x => { if(x && x.ts) simMap.set(x.ts, x); });
+  a.sims = [...simMap.values()].sort((x, y) => x.ts - y.ts);
+  save();
+}
+window.__bibEncodeSync = encodeSyncPayload;
+window.__bibDecodeSync = decodeSyncInput;
+window.__bibMergeSync = (payload) => {
+  if(payload && payload.S) mergeProgress(payload.S);
+  [["pfCity","city"],["pfNow","now"],["pfWork","work"],["pfStart","start"],["pfWake","wake"],["pfTravel","travel"]].forEach(([id, key]) => {
+    const el = $(id); if(el) el.value = S.pf[key] || "";
+  });
+  renderAllDynamic();
+  showToast(isFr() ? "Progrès fusionnés ✓" : "Progress merged ✓", true);
+};
+window.__bibReplaceSync = (payload) => {
+  if(!payload || !payload.S) return;
+  S = Object.assign({kns:{}, knsSeen:{}, knsStreak:{}, read:{}, spr:{pts:0,max:0,items:{}}, mistakes:[], daily:{}, check:{}, exempt:{}, pf:{}, sims:[], xp:0, xpDay:{date:"",pts:0}, streak:{n:0,last:"",longest:0}, streakDays:[], firstDay:"", audioSource:"auto"}, payload.S);
+  save();
+  [["pfCity","city"],["pfNow","now"],["pfWork","work"],["pfStart","start"],["pfWake","wake"],["pfTravel","travel"]].forEach(([id, key]) => {
+    const el = $(id); if(el) el.value = S.pf[key] || "";
+  });
+  renderAllDynamic();
+  showToast(isFr() ? "Appareil synchronisé ✓" : "Device synced ✓", true);
+};
+
 /* ================= INIT ================= */
 function renderAllDynamic(){
   renderHome(); renderKnsProg(); renderErrors(); renderPlan(); renderKnsBrowse(); updateErrBadge();
   if(sprMode === "klank") renderKlank();
   else if(sprMode === "va" || sprMode === "aanvul") renderSprQ();
-  renderReadProg();
+  renderSprProg(); renderReadProg();
 }
 $("langSel").onchange = e => setLang(e.target.value);
 (function init(){
@@ -2299,9 +3149,10 @@ $("langSel").onchange = e => setLang(e.target.value);
   try{ saved = localStorage.getItem("bibLang"); }catch(e){}
   LANG = (saved === "fr") ? "fr" : "en";
   knsQ = knsPool(); knsIdx = 0; renderKnsQ();
-  sprList = shuffle(VA); sprIdx = 0; renderSprQ();
-  readQs = shuffle(allReadItems()); readIdx = 0; renderReadQ();
+  sprList = smartOrderSpr(VA, "va:"); sprIdx = 0; renderSprQ();
+  readQs = smartOrderRead(allReadItems()); readIdx = 0; renderReadQ();
   setLang(LANG);
+  requestAnimationFrame(syncNavPill);
 })();
 </script>
 <script>
@@ -2451,6 +3302,141 @@ if(voiceClose) voiceClose.addEventListener("click", function(){ closeModal("voic
 var voiceBack = $("voiceModal");
 if(voiceBack) voiceBack.addEventListener("click", function(e){ if(e.target === voiceBack) closeModal("voiceModal"); });
 
+/* ---------- SERVERLESS PC <-> PHONE SYNC MODAL ---------- */
+var parsedSyncPayload = null;
+function refreshSyncOut(){
+  if(typeof window.__bibEncodeSync !== "function") return;
+  window.__bibEncodeSync().then(function(code){
+    var out = $("syncOut");
+    if(out) out.value = code;
+  }).catch(function(){});
+}
+function openSyncModal(prefill){
+  if($("syncSendMsg")) $("syncSendMsg").textContent = "";
+  parsedSyncPayload = null;
+  if($("syncMergeBtn")) $("syncMergeBtn").disabled = true;
+  if($("syncReplaceBtn")) $("syncReplaceBtn").disabled = true;
+  if($("syncPreview")){ $("syncPreview").className = "sync-preview"; $("syncPreview").innerHTML = ""; }
+  if($("syncIn")) $("syncIn").value = prefill || "";
+  refreshSyncOut();
+  openModal("syncModal");
+  if(prefill) parseSyncInput(prefill);
+}
+function parseSyncInput(val){
+  var prev = $("syncPreview"), mBtn = $("syncMergeBtn"), rBtn = $("syncReplaceBtn"), fr = isFr();
+  parsedSyncPayload = null;
+  if(mBtn) mBtn.disabled = true;
+  if(rBtn) rBtn.disabled = true;
+  if(!val || !val.trim()){
+    if(prev){ prev.className = "sync-preview"; prev.innerHTML = ""; }
+    return;
+  }
+  if(typeof window.__bibDecodeSync !== "function") return;
+  window.__bibDecodeSync(val).then(function(obj){
+    if(!obj || !obj.S || typeof obj.S !== "object") throw new Error("Bad payload");
+    parsedSyncPayload = obj;
+    var inc = obj.S;
+    var knsM = Object.values(inc.kns || {}).filter(function(v){ return v >= 3; }).length;
+    var readC = Object.keys(inc.read || {}).length;
+    var sprPts = (inc.spr && inc.spr.pts) || 0;
+    var streakN = (inc.streak && inc.streak.n) || 0;
+    var mistN = (inc.mistakes || []).length;
+    if(prev){
+      prev.className = "sync-preview show";
+      prev.innerHTML = "<b>" + (fr ? "Progrès prêts à importer :" : "Progress ready to import:") + "</b><br>" +
+        (fr ? "Série : " : "Streak: ") + "<b>" + streakN + "</b> · XP: <b>" + (inc.xp || 0) + "</b> · KNS ★: <b>" + knsM + "/100</b> · " +
+        (fr ? "Lecture : " : "Reading: ") + "<b>" + readC + "</b> · " + (fr ? "Oral : " : "Speaking: ") + "<b>" + sprPts + " pts</b> · " +
+        (fr ? "Erreurs : " : "Mistakes: ") + "<b>" + mistN + "</b>";
+    }
+    if(mBtn) mBtn.disabled = false;
+    if(rBtn) rBtn.disabled = false;
+  }).catch(function(){
+    if(prev){
+      prev.className = "sync-preview show";
+      prev.textContent = fr ? "Code ou lien de synchro invalide — vérifie que tu as tout copié." : "Invalid sync link or code — make sure you copied the full text.";
+    }
+  });
+}
+function copyText(txt, okMsg){
+  var msg = $("syncSendMsg");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ if(msg) msg.textContent = okMsg; }).catch(function(){
+      if($("syncOut")){ $("syncOut").select(); document.execCommand("copy"); }
+      if(msg) msg.textContent = okMsg;
+    });
+  } else {
+    if($("syncOut")){ $("syncOut").select(); document.execCommand("copy"); }
+    if(msg) msg.textContent = okMsg;
+  }
+}
+var syncBtn = $("syncBtn"), planSyncBtn = $("planSyncBtn");
+if(syncBtn) syncBtn.addEventListener("click", function(){ openSyncModal(""); });
+if(planSyncBtn) planSyncBtn.addEventListener("click", function(){ openSyncModal(""); });
+var syncClose = $("syncClose"), syncBack = $("syncModal");
+if(syncClose) syncClose.addEventListener("click", function(){ closeModal("syncModal"); });
+if(syncBack) syncBack.addEventListener("click", function(e){ if(e.target === syncBack) closeModal("syncModal"); });
+var syncCopyLink = $("syncCopyLink");
+if(syncCopyLink) syncCopyLink.addEventListener("click", function(){
+  if(typeof window.__bibEncodeSync !== "function") return;
+  window.__bibEncodeSync().then(function(code){
+    var isHttp = location.protocol === "http:" || location.protocol === "https:";
+    var base = isHttp ? (location.origin + location.pathname) : "https://kelthius.github.io/bib-trainer/";
+    var link = base + "#sync=" + encodeURIComponent(code);
+    copyText(link, isFr()
+      ? "Lien copié ! Envoie-le sur ton téléphone (WhatsApp / AirDrop) et ouvre-le."
+      : "Sync Link copied! Send it to your phone (WhatsApp / AirDrop) and open it.");
+  });
+});
+var syncCopyCode = $("syncCopyCode");
+if(syncCopyCode) syncCopyCode.addEventListener("click", function(){
+  var code = $("syncOut") ? $("syncOut").value : "";
+  if(code) copyText(code, isFr() ? "Code copié ! Colle-le sur ton autre appareil." : "Sync Code copied! Paste it on your other device.");
+});
+var syncDownload = $("syncDownload");
+if(syncDownload) syncDownload.addEventListener("click", function(){
+  try{
+    var data = JSON.stringify({v:4, ts:Date.now(), S:typeof S !== "undefined" ? S : {}}, null, 2);
+    var blob = new Blob([data], {type:"application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "bib-trainer-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    if($("syncSendMsg")) $("syncSendMsg").textContent = isFr() ? "Fichier .json téléchargé." : "Backup .json downloaded.";
+  }catch(e){}
+});
+var syncIn = $("syncIn");
+if(syncIn) syncIn.addEventListener("input", function(){ parseSyncInput(syncIn.value); });
+var syncFile = $("syncFile");
+if(syncFile) syncFile.addEventListener("change", function(){
+  var f = syncFile.files && syncFile.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ if($("syncIn")) $("syncIn").value = String(r.result || ""); parseSyncInput(String(r.result || "")); };
+  r.readAsText(f);
+  syncFile.value = "";
+});
+var syncMergeBtn = $("syncMergeBtn");
+if(syncMergeBtn) syncMergeBtn.addEventListener("click", function(){
+  if(!parsedSyncPayload || typeof window.__bibMergeSync !== "function") return;
+  window.__bibMergeSync(parsedSyncPayload);
+  closeModal("syncModal");
+});
+var syncReplaceBtn = $("syncReplaceBtn");
+if(syncReplaceBtn) syncReplaceBtn.addEventListener("click", function(){
+  if(!parsedSyncPayload || typeof window.__bibReplaceSync !== "function") return;
+  if(confirm(isFr() ? "Remplacer tous les progrès de cet appareil par ceux importés ?" : "Replace all progress on this device with the imported data?")){
+    window.__bibReplaceSync(parsedSyncPayload);
+    closeModal("syncModal");
+  }
+});
+try{
+  if(location.hash && location.hash.indexOf("#sync=") === 0){
+    var incomingToken = decodeURIComponent(location.hash.slice(6));
+    if(history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    setTimeout(function(){ openSyncModal(incomingToken); }, 350);
+  }
+}catch(e){}
+
 /* ---------- GUIDE (first run + replay, EN + FR) ---------- */
 function step1Title(){
   var d = (typeof daysLeft === "function") ? daysLeft() : null;
@@ -2458,35 +3444,99 @@ function step1Title(){
   return (d !== null && !isNaN(d)) ? ("One exam. Three parts. " + d + " days.") : "One exam. Three parts.";
 }
 var STEPS_EN = [
-  {k:"The goal", t:"",
-   b:"This app prepares you for the Basisexamen inburgering (A1) on 19 January in Berlin:<br><br><b>KNS</b> — Dutch society, 30 questions (30 min)<br><b>Lezen</b> — reading, 19 questions (35 min)<br><b>Spreken</b> — speaking, 10 questions + 12 completions (30 min)<br><br>You need a <b>6.0 / 10</b> per part. You do not need perfect Dutch — you need the exact formats.",
-   btn:"See today’s cockpit", view:"home"},
-  {k:"Start here", t:"Fill in your personal answers once.",
-   b:"On the <b>Today</b> tab, open <b>Your personal speaking answers</b> and fill in 6 short Dutch phrases (your city, work, times). Speaking then builds <b>model answers from your real life</b> — exam day becomes retrieval, not improvisation.",
-   btn:"Fill them in now", view:"home"},
-  {k:"The fastest win", t:"Master the 100 KNS questions.",
-   b:"The real KNS exam draws its 30 questions from the 100 official Fotoboek questions. All 100 (with photos) are in the <b>KNS</b> tab, grouped by theme with classic traps explained. Learn all 100 → KNS cannot surprise you.",
-   btn:"Open KNS", view:"kns"},
-  {k:"The two golden rules", t:"Never stay silent. Mistakes are gold.",
-   b:"<b>Speaking:</b> any plausible, understandable Dutch sentence scores — silence scores zero. Record yourself and self-score with the official 0/1 model.<br><b>Reading:</b> read the <i>question</i> first, then hunt the keyword.<br><br>Wrong answers enter your <b>Mistake Vault</b> until you pass them on two different days.",
-   btn:"Start Spreken", view:"spreken"}
+  {k:"Today · Streak cockpit", t:"",
+   b:"Meet your <b>living flame</b>: keep it alive by earning <b>50 XP today</b>, then tap check-in. The <b>7-day timeline</b> below shows your streak at a glance, and the <b>Berlin countdown</b> counts down to 19 January. Basisexamen A1 = KNS 30 · Lezen 19 · Spreken 10+12 — you need <b>6.0 / 10</b> per part.",
+   btn:"Show me the cockpit", view:"home", target:"#streakCockpit"},
+  {k:"Today · Mission & checklist", t:"Your weakest part first.",
+   b:"<b>Start mission</b> sends you to your <b>weakest part</b> automatically. Under it, <b>3 short blocks</b> (KNS · Speaking · Reading) make a perfect day — tap <b>› open</b> on any row to jump straight in.",
+   btn:"Show me today’s blocks", view:"home", target:".home-bento"},
+  {k:"Today · Personal answers", t:"Fill in your personal answers once.",
+   b:"Fill in <b>6 short Dutch phrases once</b> — your cities, work and times. The Speaking tab then builds <b>model answers from your real life</b>, so exam day is retrieval, not improvisation.",
+   btn:"Fill them in now", view:"home", target:"#foldProf"},
+  {k:"KNS · 3D flashcards", t:"Flip it. Drill it. Exam it.",
+   b:"<b>Learn</b> = flip the photo card and say the answer aloud. <b>Drill</b> = smart priority order. <b>Exam sim 30</b> = real conditions, no instant feedback. <b>5 in a row = ★ Mastered</b>. Try it live:<br><button type=\"button\" class=\"btn secondary mt\" id=\"gFlipDemo\">Flip demo card ↻</button>",
+   btn:"Open KNS — Learn", view:"kns", target:"#knsCard", learn:true},
+  {k:"Reading · Question first", t:"Question first, keyword second.",
+   b:"In Reading, look at the <b>question on the right first</b>, pick one keyword, then hunt it in the <b>sticky document on the left</b>. In Train mode the proof words highlight automatically — that is the exact gesture of the real exam.",
+   btn:"Open Reading", view:"lezen", target:"#readCard"},
+  {k:"Mistakes · Sync", t:"Mistakes graduate. Progress travels.",
+   b:"Wrong answers wait in your <b>Mistake Vault</b> until you pass them on <b>2 different days</b>. <b>Mastery Milestones</b> sit below it. Moving between PC and phone? Tap <b>Sync</b> (top right) — 1-tap <b>Sync Links</b>, zero account needed.",
+   btn:"Open Mistake Vault", view:"fouten", target:"#syncBtn"}
 ];
 var STEPS_FR = [
-  {k:"L’objectif", t:"",
-   b:"Cette app te prépare au Basisexamen inburgering (A1) le 19 janvier à Berlin :<br><br><b>KNS</b> — société néerlandaise, 30 questions (30 min)<br><b>Lezen</b> — lecture, 19 questions (35 min)<br><b>Spreken</b> — oral, 10 questions + 12 phrases à compléter (30 min)<br><br>Il faut <b>6,0 / 10</b> par partie. Pas besoin d’un néerlandais parfait : il faut les formats exacts.",
-   btn:"Voir l’écran du jour", view:"home"},
-  {k:"Commence ici", t:"Remplis tes réponses personnelles une seule fois.",
-   b:"Dans <b>Aujourd’hui</b>, ouvre <b>Tes réponses personnelles</b> et saisis 6 courtes phrases en néerlandais (ville, métier, horaires). L’onglet Oral génère ensuite des <b>réponses modèles adaptées à ta vie</b> — le jour J, tu récites au lieu d’improviser.",
-   btn:"Remplir maintenant", view:"home"},
-  {k:"Le gain le plus rapide", t:"Maîtrise les 100 questions KNS.",
-   b:"Les 30 questions du vrai examen KNS viennent des 100 questions officielles du Fotoboek. Toutes les 100 (avec photos) sont dans l’onglet <b>KNS</b>, classées par thème avec les pièges classiques expliqués.",
-   btn:"Ouvrir KNS", view:"kns"},
-  {k:"Les deux règles d’or", t:"Ne reste jamais silencieuse. Les erreurs sont de l’or.",
-   b:"<b>Oral :</b> toute phrase plausible et compréhensible marque des points — le silence vaut zéro. Enregistre-toi et auto-note-toi selon le modèle officiel.<br><b>Lecture :</b> lis d’abord la <i>question</i>, puis chasse le mot-clé.<br><br>Chaque erreur va dans ton <b>Coffre des erreurs</b> jusqu’à 2 réussites sur des jours différents.",
-   btn:"Commencer Spreken", view:"spreken"}
+  {k:"Aujourd’hui · Cockpit", t:"",
+   b:"Voici ta <b>flamme vivante</b> : nourris-la en gagnant <b>50 XP aujourd’hui</b>, puis valide ta journée. La <b>frise des 7 jours</b> montre ta série d’un coup d’œil, et le <b>compte à rebours de Berlin</b> te mène au 19 janvier. Basisexamen A1 = KNS 30 · Lecture 19 · Oral 10+12 — il faut <b>6,0 / 10</b> par partie.",
+   btn:"Voir le cockpit du jour", view:"home", target:"#streakCockpit"},
+  {k:"Aujourd’hui · Mission", t:"Ta partie la plus faible d’abord.",
+   b:"<b>Commencer la mission</b> t’envoie automatiquement vers ta <b>partie la plus faible</b>. Juste en dessous, <b>3 petits blocs</b> (KNS · Oral · Lecture) font une journée parfaite — touche <b>› ouvrir</b> sur une ligne pour y sauter directement.",
+   btn:"Voir les blocs du jour", view:"home", target:".home-bento"},
+  {k:"Aujourd’hui · Tes réponses", t:"Remplis tes réponses personnelles une seule fois.",
+   b:"Remplis <b>6 courtes phrases en néerlandais, une seule fois</b> — tes villes, ton métier, tes horaires. L’onglet Oral génère ensuite des <b>réponses modèles tirées de ta vraie vie</b> : le jour J, tu récites au lieu d’improviser.",
+   btn:"Remplir maintenant", view:"home", target:"#foldProf"},
+  {k:"KNS · Cartes 3D", t:"Retourne. Entraîne-toi. Simule.",
+   b:"<b>Apprendre</b> = retourne la carte photo et dis la réponse à voix haute. <b>S’entraîner</b> = ordre de priorité intelligent. <b>Sim examen 30</b> = conditions réelles, sans retour immédiat. <b>5 bonnes réponses d’affilée = ★ Maîtrisée</b>. Essaie en direct :<br><button type=\"button\" class=\"btn secondary mt\" id=\"gFlipDemo\">Retourner la carte démo ↻</button>",
+   btn:"Ouvrir KNS — Apprendre", view:"kns", target:"#knsCard", learn:true},
+  {k:"Lecture · Question d’abord", t:"La question d’abord, le mot-clé ensuite.",
+   b:"En Lecture, regarde d’abord la <b>question à droite</b>, choisis un mot-clé, puis chasse-le dans le <b>document épinglé à gauche</b>. En mode Entraînement, les mots-preuves se surlignent tout seuls — c’est exactement le geste de l’examen réel.",
+   btn:"Ouvrir la Lecture", view:"lezen", target:"#readCard"},
+  {k:"Erreurs · Synchro", t:"Tes erreurs mûrissent. Tes progrès voyagent.",
+   b:"Les erreurs t’attendent dans ton <b>Coffre des erreurs</b> jusqu’à 2 réussites sur <b>2 jours différents</b>. Les <b>jalons de maîtrise</b> sont juste en dessous. Entre ton PC et ton téléphone ? Touche <b>Synchro</b> (en haut à droite) — <b>liens de synchro</b> en 1 geste, sans aucun compte.",
+   btn:"Ouvrir le Coffre des erreurs", view:"fouten", target:"#syncBtn"}
 ];
 function getSteps(){ return isFr() ? STEPS_FR : STEPS_EN; }
 var gIdx = 0;
+var tourActive = false, tourTarget = null, profWasOpen = false, keepProfOpen = false;
+function tourReducedMotion(){ try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; } }
+function positionTourSpot(){
+  var spot = $("tourSpot");
+  if(!spot || !tourActive || !tourTarget) return;
+  var r;
+  try{ r = tourTarget.getBoundingClientRect(); }catch(e){ return; }
+  if(!r.width || !r.height){ spot.classList.remove("on"); return; }
+  var pad = 6;
+  spot.style.width = (r.width + pad * 2) + "px";
+  spot.style.height = (r.height + pad * 2) + "px";
+  spot.style.transform = "translate(" + (r.left - pad) + "px," + (r.top - pad) + "px)";
+  spot.classList.add("on");
+}
+function clearTourSpot(){
+  var spot = $("tourSpot");
+  if(spot) spot.classList.remove("on");
+  tourTarget = null;
+}
+var tourRaf = false;
+function scheduleTourSpot(){
+  if(tourRaf) return;
+  tourRaf = true;
+  var run = function(){ tourRaf = false; positionTourSpot(); };
+  if(typeof requestAnimationFrame === "function") requestAnimationFrame(run); else run();
+}
+try{
+  window.addEventListener("scroll", scheduleTourSpot, {passive:true});
+  window.addEventListener("resize", scheduleTourSpot);
+}catch(e){}
+function restoreProfFold(){
+  var f = $("foldProf");
+  if(f && !keepProfOpen) f.open = profWasOpen;
+}
+function applyTourStep(){
+  var s = getSteps()[gIdx];
+  if(!s || !tourActive) return;
+  clearTourSpot();
+  if(s.learn && typeof startKns === "function") startKns("learn");
+  else if(s.view && typeof showView === "function") showView(s.view);
+  var f = $("foldProf");
+  if(gIdx === 2){ if(f) f.open = true; } else restoreProfFold();
+  tourTarget = null;
+  if(s.target) tourTarget = s.target.charAt(0) === "#" ? $(s.target.slice(1)) : document.querySelector(s.target);
+  setTimeout(function(){
+    if(!tourActive) return;
+    if(tourTarget){ try{ tourTarget.scrollIntoView({block:"center", behavior: tourReducedMotion() ? "auto" : "smooth"}); }catch(e){} }
+    positionTourSpot();
+  }, 70);
+  setTimeout(positionTourSpot, 450);
+  setTimeout(positionTourSpot, 850);
+}
 function renderGuide(){
   var steps = getSteps();
   var s = steps[gIdx]; if(!s) return;
@@ -2500,18 +3550,46 @@ function renderGuide(){
   if($("gNext")) $("gNext").textContent = gIdx === steps.length - 1 ? (fr ? "Terminer — commencer" : "Finish — start training") : (fr ? "Suivant" : "Next");
   if($("gSkip")) $("gSkip").textContent = fr ? "Passer" : "Skip guide";
   if($("gAction")) $("gAction").textContent = s.btn;
+  var flipBtn = $("gFlipDemo");
+  if(flipBtn) flipBtn.addEventListener("click", function(){
+    try{ if(typeof playSound === "function") playSound("click"); }catch(e){}
+    if(typeof window.__bibToggleKnsFlip === "function") window.__bibToggleKnsFlip();
+  });
+  applyTourStep();
 }
 window.__bibRenderGuide = function(){ if($("guideModal") && $("guideModal").classList.contains("open")) renderGuide(); };
-function showGuide(){ gIdx = 0; renderGuide(); openModal("guideModal"); }
-function endGuide(goView){
-  var wasStep2 = (gIdx === 1);
+function showGuide(){
+  var f = $("foldProf");
+  profWasOpen = f ? !!f.open : false;
+  keepProfOpen = false;
+  tourActive = true;
+  gIdx = 0;
+  renderGuide();
+  openModal("guideModal");
+  document.body.style.overflow = ""; /* tour: let the spotlighted target scroll into view */
+  scheduleTourSpot();
+}
+function endGuide(goView, keepProf){
+  if(typeof keepProf === "boolean") keepProfOpen = keepProf;
+  tourActive = false;
+  clearTourSpot();
   try{ if(typeof S !== "undefined"){ S.guideSeen = true; save(); } sessionStorage.setItem("bibGuideDone", "1"); }catch(e){}
   closeModal("guideModal");
+  if(!keepProfOpen) restoreProfFold();
   if(goView && typeof showView === "function") showView(goView);
-  if(goView === "home" && wasStep2){
-    var f = $("foldProf");
-    if(f){ f.open = true; setTimeout(function(){ f.scrollIntoView({block:"start", behavior:"smooth"}); }, 250); }
+  else if(typeof showView === "function") showView("home");
+  if(keepProfOpen){
+    var fp = $("foldProf");
+    if(fp){
+      fp.open = true;
+      setTimeout(function(){
+        try{ fp.scrollIntoView({block:"start", behavior: tourReducedMotion() ? "auto" : "smooth"}); }catch(e){}
+        var pf = $("pfCity");
+        if(pf && typeof pf.focus === "function"){ try{ pf.focus({preventScroll:true}); }catch(e){ pf.focus(); } }
+      }, 280);
+    }
   }
+  keepProfOpen = false;
 }
 var guideBtn = $("guideBtn");
 if(guideBtn) guideBtn.addEventListener("click", showGuide);
@@ -2519,7 +3597,10 @@ var gNext = $("gNext"), gBack = $("gBack"), gSkip = $("gSkip"), gAction = $("gAc
 if(gNext) gNext.addEventListener("click", function(){ var steps = getSteps(); if(gIdx < steps.length - 1){ gIdx++; renderGuide(); } else endGuide(steps[gIdx].view); });
 if(gBack) gBack.addEventListener("click", function(){ if(gIdx > 0){ gIdx--; renderGuide(); } });
 if(gSkip) gSkip.addEventListener("click", function(){ endGuide(null); });
-if(gAction) gAction.addEventListener("click", function(){ endGuide(getSteps()[gIdx].view); });
+if(gAction) gAction.addEventListener("click", function(){
+  if(gIdx === 2) endGuide("home", true); /* “Fill them in now”: keep #foldProf open */
+  else endGuide(getSteps()[gIdx].view);
+});
 var guideBack = $("guideModal");
 if(guideBack) guideBack.addEventListener("click", function(e){ if(e.target === guideBack) endGuide(null); });
 
@@ -2592,6 +3673,18 @@ document.addEventListener("keydown", function(e){
     return false;
   }
   if(vid === "view-kns"){
+    var kc = $("knsCard");
+    if(kc && kc.classList.contains("is-flip")){
+      var fc = $("knsFlipCard"), isFlipped = fc && fc.classList.contains("flipped");
+      if(e.key === " " || e.key === "Enter"){
+        if(typeof window.__bibToggleKnsFlip === "function"){ window.__bibToggleKnsFlip(); e.preventDefault(); }
+      } else if(isFlipped && (e.key === "1" || e.key === "a" || e.key === "A")){
+        if($("knsLearnAgain")){ $("knsLearnAgain").click(); e.preventDefault(); }
+      } else if(isFlipped && (e.key === "2" || e.key === "b" || e.key === "B")){
+        if($("knsLearnGot")){ $("knsLearnGot").click(); e.preventDefault(); }
+      }
+      return;
+    }
     if(e.key === "1" || e.key === "a" || e.key === "A"){ if(pick(0)) e.preventDefault(); }
     else if(e.key === "2" || e.key === "b" || e.key === "B"){ if(pick(1)) e.preventDefault(); }
     else if(e.key === "Enter" || e.key === " "){ if(nextBtn()) e.preventDefault(); }
