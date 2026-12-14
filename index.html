@@ -477,11 +477,11 @@ p.sub{color:var(--muted);margin:0 0 1rem;font-size:0.9375rem;max-width:48rem;tex
 @media(min-width:960px){
   /* KNS Learn: balanced flip scene, front face = photo left / question right */
   #knsCard.is-flip #knsFlipScene{max-width:52rem;margin:0.75rem auto 0}
-  #knsCard.is-flip .flip-front{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);gap:1.5rem;align-items:center}
-  #knsCard.is-flip .knsfig{grid-column:1;grid-row:1;margin:0;min-width:0}
+  #knsCard.is-flip .flip-front{display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);grid-template-rows:1fr 1fr;column-gap:1.5rem;row-gap:0.75rem;align-items:center}
+  #knsCard.is-flip .knsfig{grid-column:1;grid-row:1/span 2;align-self:center;margin:0;min-width:0}
   #knsCard.is-flip .knsfig img{width:100%;max-width:none}
   #knsCard.is-flip #knsQ{grid-column:2;grid-row:1;margin:0;max-width:none;text-align:left;align-self:end}
-  #knsCard.is-flip #knsFlipCue{grid-column:2;grid-row:2;margin-top:0;justify-content:flex-start;text-align:left}
+  #knsCard.is-flip #knsFlipCue{grid-column:2;grid-row:2;margin-top:0;justify-content:flex-start;text-align:left;align-self:start}
   /* KNS Drill/Exam/Mistakes: photo left (44%), question+options+feedback+next right (56%) */
   #knsCard:not(.is-flip){display:grid;grid-template-columns:minmax(0,44%) minmax(0,56%);column-gap:1.5rem;row-gap:1rem;align-items:center}
   #knsCard:not(.is-flip) .card-head{grid-column:1/-1}
@@ -508,7 +508,7 @@ p.sub{color:var(--muted);margin:0 0 1rem;font-size:0.9375rem;max-width:48rem;tex
 
 /* ---------- v4.1 Interactive Spotlight Tour ---------- */
 .tour-spot{
-  position:fixed;left:0;top:0;z-index:150;pointer-events:none;
+  position:fixed;left:0;top:0;z-index:138;pointer-events:none;
   border:2px solid var(--accent);border-radius:16px;
   box-shadow:0 0 0 4px rgba(240,131,56,0.28),0 10px 34px rgba(240,131,56,0.28);
   opacity:0;visibility:hidden;transition:opacity 180ms var(--ease-out);
@@ -618,6 +618,30 @@ mark.clue-hi{background:var(--clue-bg);color:inherit;padding:0.05rem 0.22rem;bor
 .sync-sec h3{margin:0 0 0.35rem;font-size:0.95rem}
 .sync-preview{margin-top:0.6rem;padding:0.65rem 0.8rem;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:0.85rem;display:none}
 .sync-preview.show{display:block}
+/* v4.2 effortless sync: QR hero (pure white card so iPhone cameras scan instantly, even in dark mode) */
+.sync-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:0.6rem}
+#syncQrBox{background:#ffffff;padding:14px;border-radius:14px;width:248px;max-width:100%;margin:0 auto;box-shadow:var(--shadow-sm)}
+#syncQrBox svg{width:220px;height:220px;max-width:100%;display:block;background:#ffffff}
+#syncQrBox .small{color:#4b5d73}
+@media(max-width:360px){#syncQrBox svg{height:auto}}
+.sync-qr-cap{font-size:0.9rem;font-weight:650;color:var(--ink);margin:0.7rem 0 0;max-width:19rem}
+.sync-hero-btns{justify-content:center;margin-top:0.85rem}
+.sync-hero-btns .btn{min-height:3rem}
+#syncAdv{margin-top:1rem;text-align:left}
+.sync-banner{
+  position:fixed;left:50%;bottom:calc(4.9rem + env(safe-area-inset-bottom));z-index:145;
+  width:min(34rem,calc(100% - 2rem));
+  display:flex;align-items:center;gap:0.6rem;
+  background:var(--surface);color:var(--ink);border:1.5px solid var(--accent);border-radius:14px;
+  box-shadow:var(--shadow-md);padding:0.7rem 0.85rem;font-size:0.92rem;font-weight:650;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(-50%,8px) scale(0.97);
+  transition:opacity 200ms var(--ease-out),transform 220ms var(--ease-out),visibility 220ms;
+}
+.sync-banner.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.sync-banner #syncBannerText{flex:1;min-width:0}
+.sync-banner .btn{min-height:2.75rem;flex:none}
+.sync-banner-x{flex:none}
 
 /* Plan, Vault & Misc */
 label.check{
@@ -757,6 +781,7 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
   @keyframes fadeOnly{from{opacity:0}to{opacity:1}}
   .flamepop svg,.flame-live svg,.flame-live::before,.flame-spark,.xp-pulse,.btn.danger.rec{animation:none!important}
   .tour-spot::after{animation:none!important}
+  .sync-banner{transform:translate(-50%,0)}
   #guideModal .modal{animation:fadeOnly 160ms ease}
   #knsCard.is-flip .flip-card{transform:none!important}
   #knsCard.is-flip .flip-back{transform:none!important;opacity:0;transition:opacity 180ms ease}
@@ -1254,6 +1279,11 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 
 <!-- ============ MODALS ============ -->
 <div class="tour-spot" id="tourSpot" aria-hidden="true"></div>
+<div class="sync-banner" id="syncBanner" role="status">
+  <span id="syncBannerText"></span>
+  <button type="button" class="btn secondary" id="syncUndoBtn">Undo</button>
+  <button type="button" class="iconbtn sync-banner-x" id="syncBannerClose" aria-label="Close">×</button>
+</div>
 <div class="modalback" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="modal">
     <div class="gstepnum" id="gStep">Step 1 of 6</div>
@@ -1298,33 +1328,46 @@ label.check input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin-t
 <div class="modalback" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
   <div class="modal">
     <div class="gstepnum" data-i="sync_eye">PC ↔ iPhone · Zero backend</div>
-    <h2 id="syncTitle" data-i="sync_title">Sync progress between devices</h2>
-    <p data-i="sync_desc">No account or cloud server needed. Copy your Sync Link, send it to your phone (WhatsApp, AirDrop, Notes) and tap it — Smart Merge combines both devices without losing any progress.</p>
-    <div class="sync-sec">
-      <h3 data-i="sync_send_h">1. Send from this device</h3>
-      <div class="btn-row">
-        <button type="button" class="btn" id="syncCopyLink" data-i="sync_copy_link">Copy Sync Link</button>
-        <button type="button" class="btn secondary" id="syncCopyCode" data-i="sync_copy_code">Copy Sync Code</button>
-        <button type="button" class="btn secondary" id="syncDownload" data-i="sync_dl">Backup .json</button>
+    <h2 id="syncTitle" data-i="sync_title">Continue on your phone or PC</h2>
+    <p data-i="sync_desc">No account and no codes to type. Scan the QR code with your iPhone camera and your progress merges automatically — or send yourself the link.</p>
+    <div class="sync-hero">
+      <div id="syncQrBox" role="img" aria-label="QR code to sync on your other device"><p class="small" data-i="sync_qr_loading">Preparing your QR code…</p></div>
+      <p class="sync-qr-cap" id="syncQrCap" data-i="sync_qr_cap">Point your iPhone camera here, then tap the yellow Safari link. Done!</p>
+      <div class="btn-row sync-hero-btns">
+        <button type="button" class="btn" id="syncShareBtn">Copy link for WhatsApp / phone</button>
+        <a class="btn secondary" id="syncWhatsAppBtn" href="https://wa.me/?text=" target="_blank" rel="noopener" data-i="sync_wa">Send via WhatsApp</a>
       </div>
-      <label class="fl" for="syncOut" data-i="sync_code_lbl">Your compact Sync Code (works offline too)</label>
-      <textarea id="syncOut" rows="2" readonly></textarea>
       <p class="small mt" id="syncSendMsg"></p>
     </div>
-    <div class="sync-sec">
-      <h3 data-i="sync_recv_h">2. Import from another device</h3>
-      <label class="fl" for="syncIn" data-i="sync_in_lbl">Paste a Sync Link or Sync Code</label>
-      <textarea id="syncIn" rows="2" placeholder="BIB4… or https://…#sync=…"></textarea>
-      <div class="btn-row mt">
-        <label class="btn secondary" for="syncFile" style="cursor:pointer;margin:0"><span data-i="sync_upload">Load .json backup</span></label>
-        <input type="file" id="syncFile" accept=".json,application/json" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <details class="fold" id="syncAdv">
+      <summary data-i="sync_adv">Advanced — manual code &amp; backup</summary>
+      <div class="foldbody">
+        <div class="sync-sec">
+          <h3 data-i="sync_send_h">1. Send from this device</h3>
+          <div class="btn-row">
+            <button type="button" class="btn" id="syncCopyLink" data-i="sync_copy_link">Copy Sync Link</button>
+            <button type="button" class="btn secondary" id="syncCopyCode" data-i="sync_copy_code">Copy Sync Code</button>
+            <button type="button" class="btn secondary" id="syncDownload" data-i="sync_dl">Backup .json</button>
+          </div>
+          <label class="fl" for="syncOut" data-i="sync_code_lbl">Your compact Sync Code (works offline too)</label>
+          <textarea id="syncOut" rows="2" readonly></textarea>
+        </div>
+        <div class="sync-sec">
+          <h3 data-i="sync_recv_h">2. Import from another device</h3>
+          <label class="fl" for="syncIn" data-i="sync_in_lbl">Paste a Sync Link or Sync Code</label>
+          <textarea id="syncIn" rows="2" placeholder="BIB5… or https://…#sync=…"></textarea>
+          <div class="btn-row mt">
+            <label class="btn secondary" for="syncFile" style="cursor:pointer;margin:0"><span data-i="sync_upload">Load .json backup</span></label>
+            <input type="file" id="syncFile" accept=".json,application/json" style="position:absolute;left:-9999px;width:1px;height:1px">
+          </div>
+          <div class="sync-preview" id="syncPreview"></div>
+          <div class="btn-row mt">
+            <button type="button" class="btn" id="syncMergeBtn" disabled data-i="sync_merge">Smart Merge (recommended)</button>
+            <button type="button" class="btn secondary" id="syncReplaceBtn" disabled data-i="sync_replace">Replace this device</button>
+          </div>
+        </div>
       </div>
-      <div class="sync-preview" id="syncPreview"></div>
-      <div class="btn-row mt">
-        <button type="button" class="btn" id="syncMergeBtn" disabled data-i="sync_merge">Smart Merge (recommended)</button>
-        <button type="button" class="btn secondary" id="syncReplaceBtn" disabled data-i="sync_replace">Replace this device</button>
-      </div>
-    </div>
+    </details>
     <div class="gfoot">
       <span class="sp"></span>
       <button class="btn secondary" id="syncClose" type="button" data-i="vm_done">Done</button>
@@ -1406,8 +1449,8 @@ en:{
   mile_sub:"Earned automatically as you master questions and build your streak.",
   sync_open:"Sync PC ↔ Phone",
   sync_eye:"PC ↔ iPhone · Zero backend",
-  sync_title:"Sync progress between devices",
-  sync_desc:"No account or cloud server needed. Copy your Sync Link, send it to your phone (WhatsApp, AirDrop, Notes) and tap it — Smart Merge combines both devices without losing any progress.",
+  sync_title:"Continue on your phone or PC",
+  sync_desc:"No account and no codes to type. Scan the QR code with your iPhone camera and your progress merges automatically — or send yourself the link.",
   sync_send_h:"1. Send from this device",
   sync_copy_link:"Copy Sync Link",
   sync_copy_code:"Copy Sync Code",
@@ -1417,7 +1460,13 @@ en:{
   sync_in_lbl:"Paste a Sync Link or Sync Code",
   sync_upload:"Load .json backup",
   sync_merge:"Smart Merge (recommended)",
-  sync_replace:"Replace this device"
+  sync_replace:"Replace this device",
+  sync_qr_cap:"Point your iPhone camera here, then tap the yellow Safari link. Done!",
+  sync_qr_loading:"Preparing your QR code…",
+  sync_share_mobile:"Send to my laptop / WhatsApp",
+  sync_share_copy:"Copy link for WhatsApp / phone",
+  sync_wa:"Send via WhatsApp",
+  sync_adv:"Advanced — manual code & backup"
 },
 fr:{
   skip_main:"Aller au tableau de bord",
@@ -1482,8 +1531,8 @@ fr:{
   mile_sub:"Débloqués automatiquement au fil de ta maîtrise et de ta série.",
   sync_open:"Synchroniser PC ↔ Téléphone",
   sync_eye:"PC ↔ iPhone · Sans serveur",
-  sync_title:"Synchroniser tes progrès entre appareils",
-  sync_desc:"Aucun compte ni serveur cloud. Copie ton Lien de synchro, envoie-le sur ton téléphone (WhatsApp, AirDrop, Notes) et ouvre-le : la Fusion intelligente combine les deux appareils sans rien perdre.",
+  sync_title:"Continuer sur ton téléphone ou PC",
+  sync_desc:"Aucun compte, aucun code à recopier. Scanne le QR code avec l’appareil photo de ton iPhone et tes progrès fusionnent automatiquement — ou envoie-toi le lien ci-dessous.",
   sync_send_h:"1. Envoyer depuis cet appareil",
   sync_copy_link:"Copier le lien",
   sync_copy_code:"Copier le code",
@@ -1493,7 +1542,13 @@ fr:{
   sync_in_lbl:"Colle un lien ou un code de synchro",
   sync_upload:"Charger un fichier .json",
   sync_merge:"Fusion intelligente (recommandé)",
-  sync_replace:"Remplacer cet appareil"
+  sync_replace:"Remplacer cet appareil",
+  sync_qr_cap:"Pointe l’appareil photo de ton iPhone ici, puis touche le lien Safari. C’est tout !",
+  sync_qr_loading:"Préparation de ton QR code…",
+  sync_share_mobile:"Envoyer sur mon PC / WhatsApp",
+  sync_share_copy:"Copier le lien pour WhatsApp / téléphone",
+  sync_wa:"Envoyer via WhatsApp",
+  sync_adv:"Avancé — code manuel et sauvegarde"
 }
 };
 let LANG = "en";
@@ -3006,8 +3061,133 @@ function b64uDecode(str){
   for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
+/* ---- v4.2 ultra-compact packing (BIB5): same merge semantics, far fewer characters ----
+   Speaking keys are full question sentences; to keep QR codes scannable they are stored as
+   pool indexes ("v12" = VA[12], "a5" = AANVUL[5]) and reconstructed on decode. Keys that
+   are not in the pools fall back to the full key string. */
+const SYNC_TYPE_CODES = {kns:0, lezen:1, spreken:2};
+function sprKeyToCode(key){
+  const s = String(key || "");
+  if(s.startsWith("va:")){ const i = VA.indexOf(s.slice(3)); if(i >= 0) return "v" + i; }
+  if(s.startsWith("av:")){ const i = AANVUL.indexOf(s.slice(3)); if(i >= 0) return "a" + i; }
+  return s;
+}
+function sprCodeToKey(code){
+  const s = String(code || "");
+  const mm = s.match(/^([va])(\d+)$/);
+  if(mm){
+    const idx = parseInt(mm[2], 10);
+    if(mm[1] === "v" && VA[idx] !== undefined) return "va:" + VA[idx];
+    if(mm[1] === "a" && AANVUL[idx] !== undefined) return "av:" + AANVUL[idx];
+  }
+  return s;
+}
+function packSync(st){
+  const src = st || {};
+  const knsArr = [], ksArr = [];
+  for(let n = 1; n <= 100; n++){
+    knsArr.push(Math.max(0, Math.min(3, (src.kns && src.kns[n]) || 0)));
+    ksArr.push(Math.min(9, (src.knsStreak && src.knsStreak[n]) || 0));
+  }
+  const trimZeros = a => a.join("").replace(/0+$/, "");
+  const kd = {};
+  Object.keys(src.knsSeen || {}).forEach(k => {
+    const seen = src.knsSeen[k] || {};
+    const streak = (src.knsStreak && src.knsStreak[k]) || 0;
+    const level = (src.kns && src.kns[k]) || 0;
+    if(seen.lastDay && streak >= 1 && level < 3) kd[k] = seen.lastDay;
+  });
+  const r = {};
+  Object.keys(src.read || {}).forEach(k => {
+    const v = src.read[k] || {};
+    if((v.tot || 0) > 0 || (v.ok || 0) > 0 || (v.streak || 0) > 0 || v.mastered)
+      r[k] = [v.ok || 0, v.tot || 0, v.streak || 0, v.mastered ? 1 : 0, v.lastDay || ""];
+  });
+  const si = {};
+  const sprItems = (src.spr && src.spr.items) || {};
+  Object.keys(sprItems).forEach(k => {
+    const v = sprItems[k] || {};
+    if((v.streak || 0) > 0 || v.mastered)
+      si[sprKeyToCode(k)] = [v.a || 0, v.p || 0, v.streak || 0, v.mastered ? 1 : 0, v.lastDay || ""];
+  });
+  const m = (src.mistakes || []).map(x => [
+    SYNC_TYPE_CODES[x.type] !== undefined ? SYNC_TYPE_CODES[x.type] : 0,
+    x.type === "spreken" ? sprKeyToCode(x.id) : x.id, x.count || 1, Array.isArray(x.okDays) ? x.okDays : []
+  ]);
+  const d = {};
+  Object.keys(src.daily || {}).sort().slice(-14).forEach(k => { d[k] = src.daily[k]; });
+  const truthyKeys = o => Object.keys(o || {}).filter(k => o[k]);
+  const pf = {};
+  Object.keys(src.pf || {}).forEach(k => { if(src.pf[k]) pf[k] = src.pf[k]; });
+  const sm = (src.sims || []).slice(-12).map(x => [
+    SYNC_TYPE_CODES[x.type] !== undefined ? SYNC_TYPE_CODES[x.type] : 0, x.ok || 0, x.tot || 0, x.ts || 0
+  ]);
+  return {
+    k: trimZeros(knsArr), ks: trimZeros(ksArr), kd, r,
+    sp: [(src.spr && src.spr.pts) || 0, (src.spr && src.spr.max) || 0], si, m,
+    sd: (src.streakDays || []).slice(-90),
+    st: [(src.streak && src.streak.n) || 0, (src.streak && src.streak.last) || "", (src.streak && src.streak.longest) || 0],
+    fd: src.firstDay || "", x: src.xp || 0,
+    xd: [(src.xpDay && src.xpDay.date) || "", (src.xpDay && src.xpDay.pts) || 0],
+    d, c: truthyKeys(src.check), e: truthyKeys(src.exempt), pf, sm
+  };
+}
+function unpackSync(p){
+  const src = p || {};
+  const out = {kns:{}, knsStreak:{}, knsSeen:{}, read:{}, spr:{pts:0, max:0, items:{}}, mistakes:[], daily:{}, check:{}, exempt:{}, pf:{}, sims:[], xp:0, xpDay:{date:"", pts:0}, streak:{n:0, last:"", longest:0}, streakDays:[], firstDay:""};
+  const kk = String(src.k || ""), ks = String(src.ks || "");
+  for(let n = 1; n <= 100; n++){
+    const lv = parseInt(kk[n - 1] || "0", 10) || 0;
+    const stn = parseInt(ks[n - 1] || "0", 10) || 0;
+    if(lv) out.kns[n] = lv;
+    if(stn) out.knsStreak[n] = stn;
+    const ld = (src.kd && src.kd[n]) || "";
+    if(ld || lv || stn) out.knsSeen[n] = {ok:0, tot:1, lastDay:ld};
+  }
+  Object.keys(src.r || {}).forEach(k => {
+    const v = src.r[k] || [];
+    out.read[k] = {ok:v[0] || 0, tot:v[1] || 0, streak:v[2] || 0, mastered:!!v[3], lastDay:v[4] || ""};
+  });
+  if(Array.isArray(src.sp)){ out.spr.pts = src.sp[0] || 0; out.spr.max = src.sp[1] || 0; }
+  Object.keys(src.si || {}).forEach(k => {
+    const v = src.si[k] || [];
+    out.spr.items[sprCodeToKey(k)] = {a:v[0] || 0, p:v[1] || 0, streak:v[2] || 0, mastered:!!v[3], lastDay:v[4] || ""};
+  });
+  const typeNames = ["kns", "lezen", "spreken"];
+  (Array.isArray(src.m) ? src.m : []).forEach(row => {
+    if(!Array.isArray(row)) return;
+    const type = typeNames[row[0]] || "kns";
+    let id = row[1];
+    let label = "", sub = "";
+    if(type === "kns"){
+      const q = KNS.find(x => x.n === id);
+      if(q){ label = q.q; sub = (isFr() ? "Réponse : " : "Correct: ") + [q.a, q.b][q.c]; }
+    } else if(type === "lezen"){
+      const it = allReadItems().find(x => x.id === id);
+      if(it){ label = it.q.q; sub = (isFr() ? "Réponse : " : "Correct: ") + it.q.o[it.q.c] + " · " + it.t.title; }
+    } else {
+      const fullId = sprCodeToKey(id);
+      label = String(fullId || "").replace(/^(va|av):/, "");
+      try{ sub = (isFr() ? "Modèle : " : "Model: ") + (String(fullId).startsWith("av:") ? formatCompletionModel(label) : modelAnswer(label)); }
+      catch(e){ sub = (isFr() ? "Modèle : " : "Model: ") + label; }
+      id = fullId;
+    }
+    out.mistakes.push({type, id, label, sub, count:row[2] || 1, okDays:Array.isArray(row[3]) ? row[3] : [], ts:0});
+  });
+  out.streakDays = Array.isArray(src.sd) ? src.sd.slice() : [];
+  if(Array.isArray(src.st)) out.streak = {n:src.st[0] || 0, last:src.st[1] || "", longest:src.st[2] || 0};
+  out.firstDay = src.fd || "";
+  out.xp = src.x || 0;
+  if(Array.isArray(src.xd)) out.xpDay = {date:src.xd[0] || "", pts:src.xd[1] || 0};
+  out.daily = src.d || {};
+  (Array.isArray(src.c) ? src.c : []).forEach(k => { out.check[k] = true; });
+  (Array.isArray(src.e) ? src.e : []).forEach(k => { out.exempt[k] = true; });
+  out.pf = src.pf || {};
+  out.sims = (Array.isArray(src.sm) ? src.sm : []).map(row => ({type:typeNames[row[0]] || "kns", ok:row[1] || 0, tot:row[2] || 0, ts:row[3] || 0}));
+  return out;
+}
 async function encodeSyncPayload(){
-  const payload = {v:4, ts:Date.now(), lang:LANG, theme:document.documentElement.dataset.theme || "dark", S};
+  const payload = {v:5, ts:Date.now(), lang:LANG, theme:document.documentElement.dataset.theme || "dark", S:packSync(S)};
   const raw = new TextEncoder().encode(JSON.stringify(payload));
   if(typeof CompressionStream !== "undefined"){
     try{
@@ -3015,10 +3195,10 @@ async function encodeSyncPayload(){
       const w = cs.writable.getWriter();
       w.write(raw); w.close();
       const buf = await new Response(cs.readable).arrayBuffer();
-      return "BIB4Z:" + b64uEncode(new Uint8Array(buf));
+      return "BIB5Z:" + b64uEncode(new Uint8Array(buf));
     }catch(e){}
   }
-  return "BIB4U:" + b64uEncode(raw);
+  return "BIB5U:" + b64uEncode(raw);
 }
 async function decodeSyncInput(rawText){
   let t = String(rawText || "").trim();
@@ -3028,6 +3208,22 @@ async function decodeSyncInput(rawText){
   if(t.startsWith("{")){
     const obj = JSON.parse(t);
     return obj && obj.S ? obj : {v:4, S:obj};
+  }
+  if(t.startsWith("BIB5Z:") || t.startsWith("BIB5U:")){
+    let obj;
+    if(t.startsWith("BIB5Z:")){
+      if(typeof DecompressionStream === "undefined") throw new Error("DecompressionStream unavailable");
+      const bytes = b64uDecode(t.slice(6));
+      const ds = new DecompressionStream("deflate-raw");
+      const w = ds.writable.getWriter();
+      w.write(bytes); w.close();
+      const text = await new Response(ds.readable).text();
+      obj = JSON.parse(text);
+    } else {
+      obj = JSON.parse(new TextDecoder().decode(b64uDecode(t.slice(6))));
+    }
+    if(!obj || typeof obj !== "object") throw new Error("Bad payload");
+    return {v:5, ts:obj.ts || 0, S:unpackSync(obj.S || {})};
   }
   if(t.startsWith("BIB4Z:")){
     if(typeof DecompressionStream === "undefined") throw new Error("DecompressionStream unavailable");
@@ -3117,13 +3313,13 @@ function mergeProgress(inc){
 }
 window.__bibEncodeSync = encodeSyncPayload;
 window.__bibDecodeSync = decodeSyncInput;
-window.__bibMergeSync = (payload) => {
+window.__bibMergeSync = (payload, quiet) => {
   if(payload && payload.S) mergeProgress(payload.S);
   [["pfCity","city"],["pfNow","now"],["pfWork","work"],["pfStart","start"],["pfWake","wake"],["pfTravel","travel"]].forEach(([id, key]) => {
     const el = $(id); if(el) el.value = S.pf[key] || "";
   });
   renderAllDynamic();
-  showToast(isFr() ? "Progrès fusionnés ✓" : "Progress merged ✓", true);
+  if(!quiet) showToast(isFr() ? "Progrès fusionnés ✓" : "Progress merged ✓", true);
 };
 window.__bibReplaceSync = (payload) => {
   if(!payload || !payload.S) return;
@@ -3302,13 +3498,347 @@ if(voiceClose) voiceClose.addEventListener("click", function(){ closeModal("voic
 var voiceBack = $("voiceModal");
 if(voiceBack) voiceBack.addEventListener("click", function(e){ if(e.target === voiceBack) closeModal("voiceModal"); });
 
+/* ---------- QR CODE ENCODER (ISO/IEC 18004, byte mode, EC level L, versions 1-40) ----------
+   Ported from Nayuki's QR Code generator library. Copyright (c) Project Nayuki. MIT License:
+   permission is hereby granted, free of charge, to deal in the Software without restriction,
+   subject to including this notice; the Software is provided "as is", without warranty.
+   (Versions 1-20 are always sufficient for BIB5 tokens in normal use; 21-40 are a safety net.) */
+var QR_ECC_PER_BLOCK_L = [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30];
+var QR_NUM_BLOCKS_L = [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25];
+function qrGetBit(x, i){ return (x >>> i) & 1; }
+function qrRawModules(ver){
+  var result = (16 * ver + 128) * ver + 64;
+  if(ver >= 2){
+    var numAlign = Math.floor(ver / 7) + 2;
+    result -= (25 * numAlign - 10) * numAlign - 55;
+    if(ver >= 7) result -= 36;
+  }
+  return result;
+}
+function qrDataCodewords(ver){
+  return Math.floor(qrRawModules(ver) / 8) - QR_ECC_PER_BLOCK_L[ver] * QR_NUM_BLOCKS_L[ver];
+}
+function qrCharCountBits(ver){ return ver < 10 ? 8 : 16; } /* byte mode */
+function qrRsMultiply(x, y){
+  var z = 0;
+  for(var i = 7; i >= 0; i--){
+    z = (z << 1) ^ ((z >> 7) * 0x11D);
+    z ^= ((y >> i) & 1) * x;
+  }
+  return z;
+}
+function qrRsDivisor(degree){
+  var result = [];
+  for(var i = 0; i < degree - 1; i++) result.push(0);
+  result.push(1);
+  var root = 1;
+  for(var d = 0; d < degree; d++){
+    for(var j = 0; j < degree; j++){
+      result[j] = qrRsMultiply(result[j], root);
+      if(j + 1 < degree) result[j] ^= result[j + 1];
+    }
+    root = qrRsMultiply(root, 0x02);
+  }
+  return result;
+}
+function qrRsRemainder(data, divisor){
+  var result = [];
+  for(var i = 0; i < divisor.length; i++) result.push(0);
+  for(var k = 0; k < data.length; k++){
+    var factor = data[k] ^ result.shift();
+    result.push(0);
+    for(var j = 0; j < divisor.length; j++) result[j] ^= qrRsMultiply(divisor[j], factor);
+  }
+  return result;
+}
+function qrAddEccAndInterleave(data, ver){
+  var numBlocks = QR_NUM_BLOCKS_L[ver];
+  var blockEccLen = QR_ECC_PER_BLOCK_L[ver];
+  var rawCodewords = Math.floor(qrRawModules(ver) / 8);
+  var numShortBlocks = numBlocks - rawCodewords % numBlocks;
+  var shortBlockLen = Math.floor(rawCodewords / numBlocks);
+  var blocks = [];
+  var rsDiv = qrRsDivisor(blockEccLen);
+  var k = 0;
+  for(var i = 0; i < numBlocks; i++){
+    var datLen = shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1);
+    var dat = data.slice(k, k + datLen);
+    k += datLen;
+    var ecc = qrRsRemainder(dat, rsDiv);
+    if(i < numShortBlocks) dat.push(0);
+    blocks.push(dat.concat(ecc));
+  }
+  var result = [];
+  for(var i2 = 0; i2 < blocks[0].length; i2++){
+    for(var j = 0; j < blocks.length; j++){
+      if(i2 !== shortBlockLen - blockEccLen || j >= numShortBlocks) result.push(blocks[j][i2]);
+    }
+  }
+  return result;
+}
+function qrAlignmentPositions(ver, size){
+  if(ver === 1) return [];
+  var numAlign = Math.floor(ver / 7) + 2;
+  var step = Math.floor((ver * 8 + numAlign * 3 + 5) / (numAlign * 4 - 4)) * 2;
+  var result = [];
+  for(var i = 0; i < numAlign - 1; i++) result.push(size - 7 - i * step);
+  result.push(6);
+  result.reverse();
+  return result;
+}
+function qrFinderAddHistory(hist, len, size){
+  if(hist[0] === 0) len += size;
+  hist.unshift(len);
+  if(hist.length > 7) hist.pop();
+}
+function qrFinderCountPatterns(hist){
+  var n = hist[1];
+  var core = n > 0 && hist[2] === n && hist[4] === n && hist[5] === n && hist[3] === n * 3;
+  return ((core && hist[0] >= n * 4 && hist[6] >= n) ? 1 : 0) + ((core && hist[6] >= n * 4 && hist[0] >= n) ? 1 : 0);
+}
+function qrFinderTerminate(color, len, hist, size){
+  if(color){ qrFinderAddHistory(hist, len, size); len = 0; }
+  len += size;
+  qrFinderAddHistory(hist, len, size);
+  return qrFinderCountPatterns(hist);
+}
+function qrPenaltyScore(modules, size){
+  var result = 0, x, y;
+  for(y = 0; y < size; y++){
+    var runColor = false, runX = 0, hist = [0,0,0,0,0,0,0];
+    for(x = 0; x < size; x++){
+      if(modules[y][x] === runColor){
+        runX++;
+        if(runX === 5) result += 3; else if(runX > 5) result += 1;
+      } else {
+        qrFinderAddHistory(hist, runX, size);
+        if(!runColor) result += qrFinderCountPatterns(hist) * 40;
+        runColor = modules[y][x]; runX = 1;
+      }
+    }
+    result += qrFinderTerminate(runColor, runX, hist, size) * 40;
+  }
+  for(x = 0; x < size; x++){
+    var runColor2 = false, runY = 0, hist2 = [0,0,0,0,0,0,0];
+    for(y = 0; y < size; y++){
+      if(modules[y][x] === runColor2){
+        runY++;
+        if(runY === 5) result += 3; else if(runY > 5) result += 1;
+      } else {
+        qrFinderAddHistory(hist2, runY, size);
+        if(!runColor2) result += qrFinderCountPatterns(hist2) * 40;
+        runColor2 = modules[y][x]; runY = 1;
+      }
+    }
+    result += qrFinderTerminate(runColor2, runY, hist2, size) * 40;
+  }
+  for(y = 0; y < size - 1; y++){
+    for(x = 0; x < size - 1; x++){
+      if(modules[y][x] === modules[y][x + 1] && modules[y][x] === modules[y + 1][x] && modules[y][x] === modules[y + 1][x + 1]) result += 3;
+    }
+  }
+  var dark = 0;
+  for(y = 0; y < size; y++) for(x = 0; x < size; x++) if(modules[y][x]) dark++;
+  var total = size * size;
+  var k = Math.floor((Math.abs(dark * 20 - total * 10) + total - 1) / total) - 1;
+  result += k * 10;
+  return result;
+}
+var QR_MASK_PATTERNS = [
+  function(x, y){ return (x + y) % 2; },
+  function(x, y){ return y % 2; },
+  function(x, y){ return x % 3; },
+  function(x, y){ return (x + y) % 3; },
+  function(x, y){ return (Math.floor(x / 3) + Math.floor(y / 2)) % 2; },
+  function(x, y){ return x * y % 2 + x * y % 3; },
+  function(x, y){ return (x * y % 2 + x * y % 3) % 2; },
+  function(x, y){ return ((x + y) % 2 + x * y % 3) % 2; }
+];
+function qrDrawModules(ver, allCodewords){
+  var size = ver * 4 + 17;
+  var modules = [], isFunc = [];
+  for(var yy = 0; yy < size; yy++){ modules.push(new Array(size).fill(false)); isFunc.push(new Array(size).fill(false)); }
+  function setFunc(x, y, dark){
+    if(0 <= x && x < size && 0 <= y && y < size){ modules[y][x] = !!dark; isFunc[y][x] = true; }
+  }
+  function drawFormatBits(mask){
+    var data = (1 << 3) | mask; /* EC level L format bits = 1 */
+    var rem = data;
+    for(var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
+    var bits = ((data << 10) | rem) ^ 0x5412;
+    var i;
+    for(i = 0; i < 6; i++) setFunc(8, i, qrGetBit(bits, i));
+    setFunc(8, 7, qrGetBit(bits, 6));
+    setFunc(8, 8, qrGetBit(bits, 7));
+    setFunc(7, 8, qrGetBit(bits, 8));
+    for(i = 9; i < 15; i++) setFunc(14 - i, 8, qrGetBit(bits, i));
+    for(i = 0; i < 8; i++) setFunc(size - 1 - i, 8, qrGetBit(bits, i));
+    for(i = 8; i < 15; i++) setFunc(8, size - 15 + i, qrGetBit(bits, i));
+    setFunc(8, size - 8, true);
+  }
+  function drawVersion(){
+    if(ver < 7) return;
+    var rem = ver;
+    for(var i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1F25);
+    var bits = (ver << 12) | rem;
+    for(var i2 = 0; i2 < 18; i2++){
+      var bit = qrGetBit(bits, i2) === 1;
+      var a = size - 11 + i2 % 3;
+      var b = Math.floor(i2 / 3);
+      setFunc(a, b, bit);
+      setFunc(b, a, bit);
+    }
+  }
+  function drawFinder(x, y){
+    for(var dy = -4; dy <= 4; dy++){
+      for(var dx = -4; dx <= 4; dx++){
+        var m = Math.max(Math.abs(dx), Math.abs(dy));
+        setFunc(x + dx, y + dy, m !== 2 && m !== 4);
+      }
+    }
+  }
+  function drawAlignment(x, y){
+    for(var dy = -2; dy <= 2; dy++){
+      for(var dx = -2; dx <= 2; dx++){
+        setFunc(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+    }
+  }
+  var i;
+  for(i = 0; i < size; i++){
+    setFunc(6, i, i % 2 === 0);
+    setFunc(i, 6, i % 2 === 0);
+  }
+  drawFinder(3, 3);
+  drawFinder(size - 4, 3);
+  drawFinder(3, size - 4);
+  var alignPos = qrAlignmentPositions(ver, size);
+  for(var ai = 0; ai < alignPos.length; ai++){
+    for(var aj = 0; aj < alignPos.length; aj++){
+      var skip = (ai === 0 && aj === 0) || (ai === 0 && aj === alignPos.length - 1) || (ai === alignPos.length - 1 && aj === 0);
+      if(!skip) drawAlignment(alignPos[ai], alignPos[aj]);
+    }
+  }
+  drawFormatBits(0);
+  drawVersion();
+  var bitIdx = 0;
+  for(var right = size - 1; right > 0; right -= 2){
+    if(right <= 6) right -= 1;
+    for(var vert = 0; vert < size; vert++){
+      for(var j = 0; j < 2; j++){
+        var x = right - j;
+        var upward = ((right + 1) & 2) === 0;
+        var y = upward ? size - 1 - vert : vert;
+        if(!isFunc[y][x] && bitIdx < allCodewords.length * 8){
+          modules[y][x] = qrGetBit(allCodewords[bitIdx >> 3], 7 - (bitIdx & 7)) === 1;
+          bitIdx++;
+        }
+      }
+    }
+  }
+  function applyMask(mask){
+    var masker = QR_MASK_PATTERNS[mask];
+    for(var y2 = 0; y2 < size; y2++){
+      for(var x2 = 0; x2 < size; x2++){
+        if(masker(x2, y2) === 0 && !isFunc[y2][x2]) modules[y2][x2] = !modules[y2][x2];
+      }
+    }
+  }
+  var bestMask = 0, bestPenalty = Infinity;
+  for(var m = 0; m < 8; m++){
+    applyMask(m);
+    drawFormatBits(m);
+    var pen = qrPenaltyScore(modules, size);
+    if(pen < bestPenalty){ bestPenalty = pen; bestMask = m; }
+    applyMask(m);
+  }
+  applyMask(bestMask);
+  drawFormatBits(bestMask);
+  return {version: ver, size: size, modules: modules};
+}
+function qrSvgString(text){
+  var bytes;
+  try{ bytes = new TextEncoder().encode(text); }catch(e){ return null; }
+  var version = -1;
+  for(var v = 1; v <= 40; v++){
+    if(4 + qrCharCountBits(v) + bytes.length * 8 <= qrDataCodewords(v) * 8){ version = v; break; }
+  }
+  if(version < 0) return null;
+  var bits = [];
+  function appendBits(val, len){ for(var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+  appendBits(0x4, 4);
+  appendBits(bytes.length, qrCharCountBits(version));
+  for(var bi = 0; bi < bytes.length; bi++) appendBits(bytes[bi], 8);
+  var cap = qrDataCodewords(version) * 8;
+  appendBits(0, Math.min(4, cap - bits.length));
+  while(bits.length % 8 !== 0) bits.push(0);
+  var dataCw = [];
+  for(var ci = 0; ci < bits.length; ci += 8){
+    var byte = 0;
+    for(var cj = 0; cj < 8; cj++) byte |= bits[ci + cj] << (7 - cj);
+    dataCw.push(byte);
+  }
+  for(var pad = 0; dataCw.length < qrDataCodewords(version); pad++) dataCw.push(pad % 2 ? 0x11 : 0xEC);
+  var all = qrAddEccAndInterleave(dataCw, version);
+  var qr = qrDrawModules(version, all);
+  var size = qr.size, n = size + 8, d = "";
+  for(var y = 0; y < size; y++){
+    var x = 0;
+    while(x < size){
+      if(qr.modules[y][x]){
+        var x0 = x;
+        while(x < size && qr.modules[y][x]) x++;
+        var len = x - x0;
+        d += "M" + (x0 + 4) + " " + (y + 4) + "h" + len + "v1h" + (-len) + "Z";
+      } else x++;
+    }
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges"><rect width="' + n + '" height="' + n + '" fill="#ffffff"/><path d="' + d + '" fill="#000000"/></svg>';
+}
+window.__bibMakeQrSvg = qrSvgString;
+
 /* ---------- SERVERLESS PC <-> PHONE SYNC MODAL ---------- */
 var parsedSyncPayload = null;
+var lastSyncCode = null;
+var HOSTED_SYNC_URL = "https://kelthius.github.io/bib-trainer/";
+function buildSyncLink(code){
+  var isHttp = location.protocol === "http:" || location.protocol === "https:";
+  var host = location.hostname || "";
+  var isLocal = host === "" || host === "localhost" || host === "127.0.0.1" || host === "::1";
+  var base = (isHttp && !isLocal) ? (location.origin + location.pathname) : HOSTED_SYNC_URL;
+  return base + "#sync=" + code;
+}
+function renderSyncQr(code){
+  var box = $("syncQrBox");
+  if(!box || !code) return;
+  var url = HOSTED_SYNC_URL + "#sync=" + code;
+  var svg = null;
+  try{ svg = qrSvgString(url); }catch(e){}
+  if(svg){
+    box.innerHTML = svg;
+    box.setAttribute("aria-label", isFr() ? "Code QR pour synchroniser sur ton autre appareil" : "QR code to sync on your other device");
+  } else {
+    box.innerHTML = "<p class=\"small\">" + (isFr() ? "QR indisponible — utilise le lien ci-dessous." : "QR unavailable — use the link below.") + "</p>";
+  }
+}
 function refreshSyncOut(){
   if(typeof window.__bibEncodeSync !== "function") return;
   window.__bibEncodeSync().then(function(code){
+    lastSyncCode = code;
     var out = $("syncOut");
     if(out) out.value = code;
+    renderSyncQr(code);
+    var link = buildSyncLink(code);
+    var wa = $("syncWhatsAppBtn");
+    if(wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(link);
+    var sb = $("syncShareBtn");
+    if(sb){
+      var fr = isFr();
+      var canShare = typeof navigator !== "undefined" && !!navigator.share;
+      sb.textContent = canShare
+        ? (fr ? "Envoyer sur mon PC / WhatsApp" : "Send to my laptop / WhatsApp")
+        : (fr ? "Copier le lien pour WhatsApp / téléphone" : "Copy link for WhatsApp / phone");
+    }
   }).catch(function(){});
 }
 function openSyncModal(prefill){
@@ -3379,13 +3909,26 @@ var syncCopyLink = $("syncCopyLink");
 if(syncCopyLink) syncCopyLink.addEventListener("click", function(){
   if(typeof window.__bibEncodeSync !== "function") return;
   window.__bibEncodeSync().then(function(code){
-    var isHttp = location.protocol === "http:" || location.protocol === "https:";
-    var base = isHttp ? (location.origin + location.pathname) : "https://kelthius.github.io/bib-trainer/";
-    var link = base + "#sync=" + encodeURIComponent(code);
+    var link = buildSyncLink(code);
     copyText(link, isFr()
       ? "Lien copié ! Envoie-le sur ton téléphone (WhatsApp / AirDrop) et ouvre-le."
       : "Sync Link copied! Send it to your phone (WhatsApp / AirDrop) and open it.");
   });
+});
+var syncShareBtn = $("syncShareBtn");
+if(syncShareBtn) syncShareBtn.addEventListener("click", function(){
+  var fr = isFr();
+  function doShare(code){
+    var link = buildSyncLink(code);
+    if(typeof navigator !== "undefined" && navigator.share){
+      var p = navigator.share({title:"BIB Trainer Sync", text: fr ? "Ouvre ce lien pour synchroniser tes progrès BIB Trainer :" : "Open this link to sync your BIB Trainer progress:", url:link});
+      if(p && p.catch) p.catch(function(){});
+    } else {
+      copyText(link, fr ? "✓ Lien copié — colle-le dans WhatsApp (à toi-même) puis touche-le sur ton téléphone." : "✓ Link copied — paste it in WhatsApp to yourself and tap it on your phone.");
+    }
+  }
+  if(lastSyncCode) doShare(lastSyncCode);
+  else if(typeof window.__bibEncodeSync === "function") window.__bibEncodeSync().then(function(code){ lastSyncCode = code; doShare(code); }).catch(function(){});
 });
 var syncCopyCode = $("syncCopyCode");
 if(syncCopyCode) syncCopyCode.addEventListener("click", function(){
@@ -3429,13 +3972,74 @@ if(syncReplaceBtn) syncReplaceBtn.addEventListener("click", function(){
     closeModal("syncModal");
   }
 });
-try{
-  if(location.hash && location.hash.indexOf("#sync=") === 0){
-    var incomingToken = decodeURIComponent(location.hash.slice(6));
-    if(history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
-    setTimeout(function(){ openSyncModal(incomingToken); }, 350);
+var _undoSyncSnapshot = null, syncBannerTimer = null;
+function snapshotForUndo(){
+  try{ _undoSyncSnapshot = JSON.stringify(S); }catch(e){ _undoSyncSnapshot = null; }
+}
+function restoreFromUndo(){
+  if(_undoSyncSnapshot == null) return false;
+  try{ S = JSON.parse(_undoSyncSnapshot); }catch(e){ return false; }
+  save();
+  [["pfCity","city"],["pfNow","now"],["pfWork","work"],["pfStart","start"],["pfWake","wake"],["pfTravel","travel"]].forEach(function(pair){
+    var el = $(pair[0]); if(el) el.value = S.pf[pair[1]] || "";
+  });
+  if(typeof renderAllDynamic === "function") renderAllDynamic();
+  _undoSyncSnapshot = null;
+  return true;
+}
+function hideSyncBanner(){
+  var b = $("syncBanner");
+  if(b) b.classList.remove("show");
+  if(syncBannerTimer){ clearTimeout(syncBannerTimer); syncBannerTimer = null; }
+}
+function showSyncBanner(){
+  var b = $("syncBanner"), txt = $("syncBannerText");
+  if(!b || !txt) return;
+  var fr = isFr();
+  var streakN = (typeof S !== "undefined" && S.streak && S.streak.n) || 0;
+  var knsM = 0;
+  try{ knsM = Object.values(S.kns || {}).filter(function(v){ return v >= 3; }).length; }catch(e){}
+  txt.textContent = fr
+    ? ("✓ Synchronisé avec ton autre appareil ! (Série : " + streakN + " j · KNS : " + knsM + "/100)")
+    : ("✓ Synced with your other device! (Streak: " + streakN + " days · KNS: " + knsM + "/100)");
+  var ub = $("syncUndoBtn");
+  if(ub) ub.textContent = fr ? "Annuler" : "Undo";
+  var xb = $("syncBannerClose");
+  if(xb) xb.setAttribute("aria-label", fr ? "Fermer" : "Close");
+  b.classList.add("show");
+  if(syncBannerTimer) clearTimeout(syncBannerTimer);
+  syncBannerTimer = setTimeout(hideSyncBanner, 10000);
+}
+window.__bibShowSyncBanner = showSyncBanner;
+window.__bibHideSyncBanner = hideSyncBanner;
+var syncUndoBtn = $("syncUndoBtn"), syncBannerClose = $("syncBannerClose");
+if(syncUndoBtn) syncUndoBtn.addEventListener("click", function(){
+  if(restoreFromUndo()){
+    hideSyncBanner();
+    try{ if(typeof showToast === "function") showToast(isFr() ? "Synchro annulée ✓" : "Sync undone ✓", false); }catch(e){}
   }
-}catch(e){}
+});
+if(syncBannerClose) syncBannerClose.addEventListener("click", hideSyncBanner);
+function autoMergeSyncToken(token){
+  if(!token || typeof window.__bibDecodeSync !== "function") return;
+  window.__bibDecodeSync(token).then(function(obj){
+    if(!obj || !obj.S || typeof obj.S !== "object") throw new Error("Bad payload");
+    snapshotForUndo();
+    if(typeof window.__bibMergeSync === "function") window.__bibMergeSync(obj, true);
+    showSyncBanner();
+  }).catch(function(){ openSyncModal(token); });
+}
+function handleSyncHash(){
+  try{
+    if(location.hash && location.hash.indexOf("#sync=") === 0){
+      var incomingToken = decodeURIComponent(location.hash.slice(6));
+      if(history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+      setTimeout(function(){ autoMergeSyncToken(incomingToken); }, 350);
+    }
+  }catch(e){}
+}
+handleSyncHash();
+window.addEventListener("hashchange", handleSyncHash);
 
 /* ---------- GUIDE (first run + replay, EN + FR) ---------- */
 function step1Title(){
@@ -3460,7 +4064,7 @@ var STEPS_EN = [
    b:"In Reading, look at the <b>question on the right first</b>, pick one keyword, then hunt it in the <b>sticky document on the left</b>. In Train mode the proof words highlight automatically — that is the exact gesture of the real exam.",
    btn:"Open Reading", view:"lezen", target:"#readCard"},
   {k:"Mistakes · Sync", t:"Mistakes graduate. Progress travels.",
-   b:"Wrong answers wait in your <b>Mistake Vault</b> until you pass them on <b>2 different days</b>. <b>Mastery Milestones</b> sit below it. Moving between PC and phone? Tap <b>Sync</b> (top right) — 1-tap <b>Sync Links</b>, zero account needed.",
+   b:"Wrong answers wait in your <b>Mistake Vault</b> until you pass them on <b>2 different days</b>. <b>Mastery Milestones</b> sit below it. Moving between PC and phone? Tap <b>Sync</b> (top right) — scan the QR code with your iPhone camera and it merges automatically. Zero account needed.",
    btn:"Open Mistake Vault", view:"fouten", target:"#syncBtn"}
 ];
 var STEPS_FR = [
@@ -3480,7 +4084,7 @@ var STEPS_FR = [
    b:"En Lecture, regarde d’abord la <b>question à droite</b>, choisis un mot-clé, puis chasse-le dans le <b>document épinglé à gauche</b>. En mode Entraînement, les mots-preuves se surlignent tout seuls — c’est exactement le geste de l’examen réel.",
    btn:"Ouvrir la Lecture", view:"lezen", target:"#readCard"},
   {k:"Erreurs · Synchro", t:"Tes erreurs mûrissent. Tes progrès voyagent.",
-   b:"Les erreurs t’attendent dans ton <b>Coffre des erreurs</b> jusqu’à 2 réussites sur <b>2 jours différents</b>. Les <b>jalons de maîtrise</b> sont juste en dessous. Entre ton PC et ton téléphone ? Touche <b>Synchro</b> (en haut à droite) — <b>liens de synchro</b> en 1 geste, sans aucun compte.",
+   b:"Les erreurs t’attendent dans ton <b>Coffre des erreurs</b> jusqu’à 2 réussites sur <b>2 jours différents</b>. Les <b>jalons de maîtrise</b> sont juste en dessous. Entre ton PC et ton téléphone ? Touche <b>Synchro</b> (en haut à droite) — scanne le QR code avec l’appareil photo de ton iPhone et tout fusionne automatiquement. Aucun compte requis.",
    btn:"Ouvrir le Coffre des erreurs", view:"fouten", target:"#syncBtn"}
 ];
 function getSteps(){ return isFr() ? STEPS_FR : STEPS_EN; }
