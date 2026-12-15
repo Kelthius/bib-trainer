@@ -25,15 +25,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-2. Kenney Interface Sounds (sounds/*.ogg, sounds/*.mp3)
--------------------------------------------------------
-Creative Commons Zero (CC0 1.0 Universal) — https://kenney.nl/assets/interface-sounds
-
-3. Piper Neural Dutch Audio (nl_BE-nathalie-medium)
+2. Piper Neural Dutch Audio (nl_BE-nathalie-medium)
 ---------------------------------------------------
 Dataset license: CC0 — https://github.com/rhasspy/piper
 
-4. Official Exam Study Materials (NOT open-source)
+3. Official Exam Study Materials (NOT open-source)
 --------------------------------------------------
 Fotoboek Naar Nederland photos and KNS question texts are © 2014 Ministerie van
 Sociale Zaken en Werkgelegenheid / Uitgeverij Boom ("Alle rechten voorbehouden").
