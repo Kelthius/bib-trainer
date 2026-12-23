@@ -3403,7 +3403,10 @@ function renderSprProg(){
   if($("sprProg")) $("sprProg").style.width = pct + "%";
   if($("sprProgTxt")) $("sprProgTxt").innerHTML = txt;
 }
+let sprAdvance = null; /* pending move to the next question after Save */
+function cancelSprAdvance(){ clearTimeout(sprAdvance); sprAdvance = null; }
 function startSpr(mode, customList){
+  cancelSprAdvance();
   sprMode = mode || sprMode; showView("spreken");
   document.querySelectorAll("#sprSeg button").forEach(b => b.classList.toggle("act", b.dataset.mode === sprMode));
   $("sprKlank").style.display = sprMode === "klank" ? "block" : "none";
@@ -3415,6 +3418,7 @@ function startSpr(mode, customList){
   if(sprMode === "sim"){ startSprSim(); renderSprProg(); }
 }
 function renderSprQ(){
+  cancelSprAdvance();
   const q = sprList[sprIdx]; if(!q) return;
   sprAdeq = null; sprPron = null; resetSprScores();
   const fr = isFr();
@@ -3448,6 +3452,7 @@ function renderSprQ(){
 function resetSprScores(){ document.querySelectorAll("#sprAdeq button,#sprPron button").forEach(b => b.className = ""); }
 function bindSprScore(id, setter){
   document.querySelectorAll("#" + id + " button").forEach(b => b.onclick = () => {
+    if(sprAdvance) return; /* already saved */
     setter(+b.dataset.v);
     document.querySelectorAll("#" + id + " button").forEach(x => x.className = "");
     b.className = b.dataset.v === "1" ? "sel-ok" : "sel-no";
@@ -3469,6 +3474,8 @@ $("sprModelBtn").onclick = () => {
   speak(ans, 0.82);
 };
 $("sprSave").onclick = () => {
+  if(sprAdvance) return;
+  $("sprSave").disabled = true;
   const a = sprAdeq, p = (sprAdeq === 0 ? 0 : sprPron), fr = isFr(), today = todayKey();
   S.spr.pts += a + p; S.spr.max += 2;
   const q = sprList[sprIdx];
@@ -3496,7 +3503,7 @@ $("sprSave").onclick = () => {
       : p === 0 ? pick3("Adequacy OK (1). Slow down, stress word endings, and record once more.", "Adéquation OK (1). Ralentis, articule les fins de mots et ré-enregistre.", "Angemessenheit OK (1). Sprich langsamer, betone die Wortenden und nimm noch einmal auf.")
       : pick3("That's exam level: plausible and understandable.", "Exactement le niveau examen : plausible et compréhensible.", "Genau das Prüfungsniveau: passend und verständlich."));
   playSound(a + p === 2 ? "correct" : (a + p === 1 ? "click" : "wrong"));
-  setTimeout(() => { sprIdx = (sprIdx + 1) % sprList.length; renderSprQ(); }, 1300);
+  sprAdvance = setTimeout(() => { sprIdx = (sprIdx + 1) % sprList.length; renderSprQ(); }, 1300);
 };
 document.querySelectorAll("#sprSeg button").forEach(b => b.onclick = () => startSpr(b.dataset.mode));
 
