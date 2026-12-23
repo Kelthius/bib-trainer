@@ -50,6 +50,9 @@
   --red-bg:#fcebea;
   --amber:#825200;
   --amber-bg:#fdf1d1;
+  --pick:#1d5fae;
+  --pick-bg:#e6f0fb;
+  --pick-fill:#1d5fae;
   --note-bg:#fdf9ee;
   --note-line:#e7d5a1;
   --shadow-sm:0 1px 2px rgba(16,38,65,0.04),0 1px 4px rgba(16,38,65,0.04);
@@ -91,6 +94,9 @@
   --red-bg:#361916;
   --amber:#eec25e;
   --amber-bg:#362e0e;
+  --pick:#6fb1f5;
+  --pick-bg:#15304d;
+  --pick-fill:#2468b8;
   --note-bg:#241f11;
   --note-line:#584a20;
   --shadow-sm:0 1px 2px rgba(0,0,0,0.24),0 2px 6px rgba(0,0,0,0.16);
@@ -295,10 +301,10 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
   transition:transform 120ms var(--ease-out),border-color 150ms ease,background-color 150ms ease,opacity 150ms ease;
 }
 .calday:active{transform:scale(0.95)}
-.calday .wd{font-size:0.58rem;font-weight:600;letter-spacing:0.06em;opacity:0.62;line-height:1;text-transform:uppercase}
+.calday .wd{font-size:0.68rem;font-weight:600;letter-spacing:0.03em;opacity:0.9;line-height:1;text-transform:uppercase}
 .calday .dn{font-size:0.8rem;font-weight:650;line-height:1.15}
-.calday.pre{opacity:0.32}
-.calday.future{color:var(--hero-muted);opacity:0.62}
+.calday.pre{opacity:0.72}
+.calday.future{color:var(--hero-muted);opacity:0.9}
 .calday.on{background:var(--accent-fill);color:#fff}
 .calday.on .wd{opacity:0.85}
 .calday.today{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.32);color:#fff}
@@ -442,8 +448,12 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
   flex:none;width:1.75rem;height:1.75rem;border-radius:50%;background:var(--surface);color:var(--muted);
   display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.78rem;
 }
-.opt.picked{background:var(--accent-soft);border-color:var(--accent)}
-.opt.picked .letter{background:var(--accent-fill);color:#fff}
+.opt.picked{background:var(--pick-bg);border-color:var(--pick)}
+.opt.picked .letter{background:var(--pick-fill);color:#fff}
+.opt.good::after,.opt.bad::after{flex:none;margin-left:auto;font-weight:800;font-size:1.05rem;line-height:1}
+.opt.good::after{content:"✓";color:var(--green)}
+.opt.bad::after{content:"✗";color:var(--red)}
+#knsNext{scroll-margin-bottom:6.5rem}
 .opt.good{background:var(--green-bg);border-color:var(--green)}
 .opt.good .letter{background:var(--green-fill);color:#fff}
 .opt.bad{background:var(--red-bg);border-color:var(--red)}
@@ -632,7 +642,9 @@ mark.clue-hi{background:var(--clue-bg);color:inherit;padding:0.05rem 0.2rem;bord
 /* Milestones & Vault */
 .mile-grid{display:grid;gap:0.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));margin-top:0.75rem}
 @media(min-width:720px){.mile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mile{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0.65rem;border-radius:10px;border:0;background:var(--surface2);opacity:0.62}
+.mile{display:flex;align-items:center;gap:0.6rem;padding:0.6rem 0.65rem;border-radius:10px;border:0;background:var(--surface2)}
+.mile:not(.earned) .mic{opacity:0.6}
+.mile:not(.earned) b{color:var(--muted)}
 .mile.earned{opacity:1;background:var(--accent-soft)}
 .mile .mic{flex:none;width:1.9rem;height:1.9rem;border-radius:8px;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .mile.earned .mic{background:var(--accent-fill);color:#fff}
@@ -727,7 +739,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 .nav button{
   position:relative;z-index:1;flex:1 1 0;min-width:0;
   background:transparent;border:0;border-radius:11px;
-  padding:0.4rem 0.1rem 0.3rem;font-size:clamp(0.6rem,2.55vw,0.67rem);font-weight:600;letter-spacing:-0.005em;
+  padding:0.4rem 0.1rem 0.3rem;font-size:clamp(0.6rem,2.85vw,0.7rem);font-weight:600;letter-spacing:-0.01em;
   color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:0.2rem;min-height:min(2.9rem,56px);line-height:1.15;text-wrap:balance;overflow-wrap:normal;hyphens:manual;
   transition:transform 120ms var(--ease-out),color 160ms ease;
@@ -1517,7 +1529,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
       <button type="button" data-f="spreken" data-i="nav_spr">Speaking</button>
     </div>
     <button type="button" class="btn" id="errRetryAll" data-i="err_retry">Retry all mistakes</button>
-    <button type="button" class="btn secondary" id="errClear" data-i="err_clear">Mark all mastered</button>
+    <button type="button" class="btn ghost" id="errClear" data-i="err_clear">Mark all mastered</button>
   </div>
   <div id="errList"></div>
   <div class="card mt" id="mileCard">
@@ -2101,7 +2113,7 @@ de:{
   "nav_spr":"Sprechen",
   "nav_read":"Lesen",
   "nav_err":"Fehler",
-  "nav_plan":"Prüfungstag",
+  "nav_plan":"Prüfung",
   "more_lbl":"Mehr",
   "menu_sync":"PC ↔ Handy synchronisieren",
   "menu_voice":"Niederländische Stimme",
@@ -2504,7 +2516,7 @@ function renderMasteryBadge(streak, target, mastered, inVault){
     const pips = Array.from({length: target}, (_, i) => `<i class="mpip${i < n ? " on" : ""}"></i>`).join("");
     html += `<span class="mpips" aria-label="${n}/${target}">${pips}</span><span>${n}/${target}</span>`;
   }
-  if(inVault) html += `<span class="vfocus">${pick3("Vault focus", "Priorité erreurs", "Fehler-Fokus")}</span>`;
+  if(inVault) html += `<span class="vfocus">${pick3("In your mistakes", "Dans tes erreurs", "In deinen Fehlern")}</span>`;
   return html;
 }
 function pulseCard(el){
@@ -3036,7 +3048,7 @@ function answerKns(btn, q){
     if(!ok) btn.classList.add("bad");
     const correct = [q.a, q.b][q.c];
     const hook = hookText(q);
-    const fb = $("knsFb"); fb.className = "feedback show " + (ok ? "ok" : "no");
+    const fb = $("knsFb"); fb.className = "feedback show " + (ok ? "ok" : "no"); fb.style.display = "block";
     fb.innerHTML = `<b class="t">${ok ? pick3(`Correct! Streak ${knsStreak}`, `Juste ! Série ${knsStreak}`, `Richtig! Serie ${knsStreak}`) : pick3("Not quite — added to your mistake list", "Pas tout à fait — ajoutée au Coffre des erreurs", "Nicht ganz — zur Fehlerliste hinzugefügt")}</b>` +
       `${pick3("Correct answer: ", "Bonne réponse : ", "Richtige Antwort: ")}<b>${esc(correct)}</b>.` +
       (hook ? `<div class="hook">${esc(hook)}</div>` : "") +
@@ -3046,6 +3058,13 @@ function answerKns(btn, q){
   if(!isExam) renderKnsHint(q);
   $("knsNext").style.display = "inline-flex";
   $("knsNext").textContent = knsIdx < knsQ.length - 1 ? (tr("next") + " ›") : (pick3("Finish", "Terminer", "Fertig"));
+  $("knsNext").scrollIntoView({block:"nearest", behavior: calmMotion() ? "auto" : "smooth"});
+}
+function calmMotion(){ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+/* After an answer the page may sit lower; bring the new question's card back under the top bar. */
+function revealKnsCard(){
+  const gap = $("knsCard").getBoundingClientRect().top - document.querySelector(".topbar").getBoundingClientRect().bottom - 8;
+  if(gap < 0) window.scrollBy({top:gap, behavior: calmMotion() ? "auto" : "smooth"});
 }
 $("knsHintBtn").onclick = e => {
   e.stopPropagation();
@@ -3084,7 +3103,7 @@ $("knsLearnAgain").onclick = e => {
   playSound("wrong");
   if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); } else finishKns();
 };
-$("knsNext").onclick = () => { if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); } else finishKns(); };
+$("knsNext").onclick = () => { if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); revealKnsCard(); } else finishKns(); };
 function finishKns(timeout){
   knsTimer.stop();
   $("knsCard").style.display = "none"; const r = $("knsResult"); r.style.display = "block";
@@ -3933,7 +3952,10 @@ $("errRetryAll").onclick = () => {
     startSpr(isAv ? "aanvul" : "va", sameKind.length ? sameKind : [group[0].label]);
   }
 };
-$("errClear").onclick = () => { S.mistakes.forEach(m => markCleared(m.type, m.id)); S.mistakes = []; save(); updateErrBadge(); renderErrors(); renderHome(); };
+$("errClear").onclick = () => {
+  const n = S.mistakes.length;
+  if(!n || !confirm(pick3(`Remove all ${n} mistakes from your list? This can't be undone.`, `Retirer les ${n} erreurs de ta liste ? C’est définitif.`, `Alle ${n} Fehler aus deiner Liste entfernen? Das lässt sich nicht rückgängig machen.`))) return;
+  S.mistakes.forEach(m => markCleared(m.type, m.id)); S.mistakes = []; save(); updateErrBadge(); renderErrors(); renderHome(); };
 
 /* ================= PLAN ================= */
 function getExemptions(){
