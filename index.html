@@ -184,6 +184,19 @@ h1.view-h,h2.sec{
 }
 h2.sec{font-size:1.05rem;font-weight:650;margin:1.5rem 0 0.5rem;letter-spacing:-0.015em}
 p.sub{color:var(--muted);margin:0 0 1rem;font-size:0.9rem;line-height:1.55;max-width:46rem;text-wrap:pretty}
+details.intro{margin:0 0 0.25rem;max-width:46rem}
+details.intro>summary,.more-opts>summary{
+  display:inline-flex;align-items:center;gap:0.5rem;min-height:2.75rem;cursor:pointer;list-style:none;
+  color:var(--muted);font-size:0.86rem;font-weight:600;line-height:1.35;
+}
+details.intro>summary::-webkit-details-marker,.more-opts>summary::-webkit-details-marker{display:none}
+details.intro>summary::after,.more-opts>summary::after{
+  content:"";flex:none;width:0.42rem;height:0.42rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg) translate(-1px,-1px);transition:transform 180ms var(--ease-out);
+}
+details.intro[open]>summary::after,.more-opts[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+details.intro>.sub{margin:0.1rem 0 0.75rem}
+.more-opts{margin-top:0.35rem}
 .grid{display:grid;gap:0.75rem}
 .g2{grid-template-columns:1fr}
 @media(min-width:760px){.g2{grid-template-columns:1fr 1fr}}
@@ -373,6 +386,8 @@ p.sub{color:var(--muted);margin:0 0 1rem;font-size:0.9rem;line-height:1.55;max-w
 .btn.danger{background:var(--red-fill);border-color:transparent;color:#fff}
 .btn.record{background:var(--surface2);color:var(--ink)}
 .btn.record svg{color:var(--red)}
+#recBtn:not(.rec){background:var(--accent-fill);color:#fff}
+#recBtn svg{color:inherit}
 .btn.rec{background:var(--red-fill);color:#fff;animation:recPulse 1.3s ease-in-out infinite}
 .btn.rec svg{color:#fff}
 @keyframes recPulse{50%{opacity:0.8}}
@@ -603,12 +618,14 @@ label.fl{display:block;font-size:0.78rem;font-weight:650;color:var(--muted);marg
 .read-pane-doc #readCtx{margin:0 0 0.65rem;padding-bottom:0.55rem;border-bottom:1px solid var(--line);color:var(--muted)}
 .readtext{font-size:1rem;white-space:pre-line;line-height:1.68;color:var(--ink)}
 mark.clue-hi{background:var(--clue-bg);color:inherit;padding:0.05rem 0.2rem;border-radius:4px;font-weight:600}
-.read-pane-qa .qtext{margin-top:0}
+.read-pane-q .qtext{margin-top:0}
+.read-pane-qa .opts{margin-top:0}
 .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:0.95rem;background:var(--surface2);color:var(--ink);padding:0.5rem 0.9rem;border-radius:10px;min-height:2.75rem;display:inline-flex;align-items:center}
 .timer.warn{background:var(--red-fill);color:#fff}
 @media(min-width:960px){
-  .read-split{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:2rem}
-  .read-pane-doc{position:sticky;top:calc(var(--topbar-h,56px) + 14px)}
+  .read-split{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0.95rem 2rem}
+  .read-pane-q,.read-pane-qa{grid-column:2}
+  .read-pane-doc{grid-column:1;grid-row:1/span 2;position:sticky;top:calc(var(--topbar-h,56px) + 14px)}
   .read-pane-qa .read-next-wrap{text-align:left}
 }
 
@@ -833,7 +850,25 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
   details.fold,details.browse{border-radius:12px}
   details.fold>summary,details.browse>summary{padding:0.72rem 0.9rem;font-size:0.88rem;min-height:2.75rem}
   .foldbody{padding:0.85rem 0.9rem 0.95rem}
-  .toolbar{gap:0.4rem;margin:0.75rem 0 0.65rem}
+  .toolbar{gap:0.4rem;margin:0.25rem 0 0.65rem}
+  .h-long{display:none}
+  .view-h{margin-bottom:0}
+  .card.mt{margin-top:0.6rem}
+  .card-head > .btn{padding:0.4rem 0.65rem}
+  #knsCard .knsfig{margin-top:0.6rem}
+  #knsCard .knsfig img{width:auto;max-width:100%;height:clamp(8.5rem,26vh,15rem)}
+  #knsCard .hint-wrap{margin-top:0.45rem}
+  #recBtn{flex:1 1 100%}
+  .hint-wrap .hint-btns{gap:0.4rem}
+  .hint-wrap .hint-btn{padding-left:0.6rem;padding-right:0.6rem;font-size:0.82rem;gap:0.35rem}
+  #sprModelBtn{flex:1 1 auto}
+  /* Exercise header: labels in two short lines, Listen beside them instead of on its own row */
+  :is(#knsCard,#sprCard,#readCard) .card-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0.1rem 0.6rem}
+  :is(#knsCard,#sprCard,#readCard) .card-head > .tag{grid-column:1/3;grid-row:1}
+  :is(#knsCard,#sprCard,#readCard) .card-head > .mastery-pill{grid-column:1;grid-row:2}
+  :is(#knsCard,#sprCard,#readCard) .card-head > .small{grid-column:2;grid-row:2;margin-left:0}
+  :is(#knsCard,#sprCard,#readCard) .card-head > .btn{grid-column:3;grid-row:1/3}
+  :is(#knsCard,#sprCard,#readCard) .card-head > .mastery-pill:empty + .small{grid-column:1/3}
   .seg button{padding:0.4rem 0.68rem;font-size:0.82rem}
   .card-head > .btn:last-child{margin-left:auto}
   .card-head > .btn{min-height:2.5rem}
@@ -1219,8 +1254,10 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 
 <!-- ============ KNS ============ -->
 <section class="view" id="view-kns">
-  <h1 class="view-h">KNS — Kennis van de Nederlandse Samenleving</h1>
-  <p class="sub" data-i="kns_sub">Real exam: 30 questions · 30 min · photo + slow Dutch audio · choose 1 of 2. Official pass mark is 6.0 / 10 (target 27/30 for margin). All 100 official Fotoboek questions are below.</p>
+  <h1 class="view-h">KNS<span class="h-long"> — Kennis van de Nederlandse Samenleving</span></h1>
+  <details class="intro"><summary data-i="kns_short">Real exam: 30 questions · 30 min · pass ≈ 21/30</summary>
+    <p class="sub" data-i="kns_sub">Real exam: 30 questions · 30 min · photo + slow Dutch audio · choose 1 of 2. Official pass mark is 6.0 / 10 (target 27/30 for margin). All 100 official Fotoboek questions are below.</p>
+  </details>
   <div class="toolbar">
     <div class="seg" id="knsSeg">
       <button type="button" data-mode="learn" class="act" data-i="kns_learn">Learn</button>
@@ -1239,6 +1276,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
       <option value="werk">Werk &amp; inkomen</option>
     </select>
     <button type="button" class="btn secondary" id="knsShuffle" data-i="shuffle">Shuffle</button>
+    <span class="timer" id="knsTimer" role="timer" style="display:none">30:00</span>
   </div>
   <div class="progline" aria-hidden="true"><i id="knsProg" style="width:0%"></i></div>
   <p class="small mt" id="knsProgTxt"></p>
@@ -1315,7 +1353,9 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 <!-- ============ SPREKEN ============ -->
 <section class="view" id="view-spreken">
   <h1 class="view-h">Spreken — Speaking A1</h1>
-  <p class="sub" data-i="spr_sub">Real exam: 10 questions + 12 sentence completions · 30 min · headset · human raters score Adequacy + Pronunciation (0/1 each). Adequacy 0 = Pronunciation 0. Silence is the only real failure.</p>
+  <details class="intro"><summary data-i="spr_short">Real exam: 22 answers · 30 min · speak aloud</summary>
+    <p class="sub" data-i="spr_sub">Real exam: 10 questions + 12 sentence completions · 30 min · headset · human raters score Adequacy + Pronunciation (0/1 each). Adequacy 0 = Pronunciation 0. Silence is the only real failure.</p>
+  </details>
   <div class="toolbar"><div class="seg" id="sprSeg">
     <button type="button" data-mode="va" class="act" data-i="spr_va">Questions</button>
     <button type="button" data-mode="aanvul" data-i="spr_av">Complete sentences</button>
@@ -1341,14 +1381,17 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
             <button type="button" class="btn record" id="recBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span data-i="rec">Record answer</span></button>
             <audio id="recPlay" controls style="display:none;max-width:100%"></audio>
             <button type="button" class="btn secondary" id="sprModelBtn" data-i="model">Show model answer</button>
-            <button type="button" class="btn secondary" id="srBtn" style="display:none" data-i="sr_btn">Say it → text</button>
-            <button type="button" class="btn secondary" id="sprShuffle" data-i="nextq">Next</button>
+            <button type="button" class="btn ghost" id="sprShuffle" data-i="nextq">Next</button>
           </div>
           <div class="feedback ok" id="sprModel"></div>
+          <details class="more-opts" id="sprMore">
+            <summary data-i="spr_more">More options: type or speech-to-text</summary>
+            <button type="button" class="btn secondary" id="srBtn" style="display:none" data-i="sr_btn">Say it → text</button>
           <div class="feedback" id="srOut" aria-live="polite" style="display:none"></div>
           <p class="small" id="srNote" style="display:none" data-i="sr_note">Optional: your browser transcribes what you said (needs internet; Chrome/Edge/Safari). Nothing is saved or scored automatically.</p>
           <label class="fl" for="sprType" data-i="spr_type">Or type your answer (no microphone?)</label>
           <textarea id="sprType" rows="2" placeholder="Ik ga bij mijn man wonen in Nederland…"></textarea>
+          </details>
         </div>
         <div class="spr-pane-score">
           <p class="fl" data-i="spr_self">Honest self-score (official 0/1 model) — Adequacy:</p>
@@ -1405,15 +1448,17 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 <!-- ============ LEZEN ============ -->
 <section class="view" id="view-lezen">
   <h1 class="view-h">Lezen — Reading A1</h1>
-  <p class="sub" data-i="read_sub">Real exam: 19 questions · 35 min · short everyday texts · choose 1 of 3. Official pass mark is 6.0 / 10 (≈14/19); target 17/19 for safety margin.</p>
-  <div class="warnbox"><b data-i="read_trick_t">Winning strategy — read the QUESTION first.</b><br><span data-i="read_trick">1) Read the question. 2) Hunt one keyword (day, time, place, price, verb). 3) Find that exact spot in the text. 4) Eliminate distractors and never leave blank.</span></div>
+  <details class="intro"><summary data-i="read_short">Real exam: 19 questions · 35 min · pass ≈ 14/19</summary>
+    <p class="sub" data-i="read_sub">Real exam: 19 questions · 35 min · short everyday texts · choose 1 of 3. Official pass mark is 6.0 / 10 (≈14/19); target 17/19 for safety margin.</p>
+    <div class="warnbox"><b data-i="read_trick_t">Winning strategy — read the QUESTION first.</b><br><span data-i="read_trick">1) Read the question. 2) Hunt one keyword (day, time, place, price, verb). 3) Find that exact spot in the text. 4) Eliminate distractors and never leave blank.</span></div>
+  </details>
   <div class="toolbar">
     <div class="seg" id="readSeg">
       <button type="button" data-mode="train" class="act" data-i="read_train">Train</button>
       <button type="button" data-mode="exam" data-i="read_exam">Exam sim · 19 Q · 35 min</button>
       <button type="button" data-mode="mistakes" data-i="read_mist">My mistakes</button>
     </div>
-    <span class="timer" id="readTimer" style="display:none">35:00</span>
+    <span class="timer" id="readTimer" role="timer" style="display:none">35:00</span>
   </div>
   <div class="progline" aria-hidden="true"><i id="readProg" style="width:0%"></i></div>
   <p class="small mt" id="readProgTxt"></p>
@@ -1426,12 +1471,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
       <button type="button" class="btn secondary" id="readListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-i="listen3">Listen to text</span></button>
     </div>
     <div class="read-split">
-      <div class="read-pane-doc">
-        <h2 id="readTitle"></h2>
-        <p class="small" id="readCtx"></p>
-        <div class="readtext" id="readText"></div>
-      </div>
-      <div class="read-pane-qa">
+      <div class="read-pane-q">
         <div class="qtext" id="readQ"></div>
         <div class="hint-wrap" id="readHintWrap">
           <button type="button" class="hint-btn" id="readHintBtn" aria-expanded="false" aria-controls="readHintPanel">
@@ -1449,6 +1489,13 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
             </div>
           </div>
         </div>
+      </div>
+      <div class="read-pane-doc">
+        <h2 id="readTitle"></h2>
+        <p class="small" id="readCtx"></p>
+        <div class="readtext" id="readText"></div>
+      </div>
+      <div class="read-pane-qa">
         <div class="opts" id="readOpts"></div>
         <div class="feedback" id="readFb"></div>
         <div class="read-next-wrap mt"><button type="button" class="btn blue" id="readNext" style="display:none"><span data-i="next2">Next question</span> ›</button></div>
@@ -1693,6 +1740,7 @@ en:{
   "adv3":"KNS health questions and Reading texts use your daily world: huisarts, apotheek, ziekenhuis, verzekering, zorg.",
   "off_h":"Official sources — IND, DUO & Naar Nederland",
   "off_sub":"KNS = 100 official Fotoboek questions. Speaking = published DUO pools. Reading = original A1 practice texts. Always cross-check official rules.",
+  "kns_short":"Real exam: 30 questions · 30 min · pass ≈ 21/30",
   "kns_sub":"Real exam: 30 questions · 30 min · photo + slow Dutch audio · choose 1 of 2. Official pass mark is 6.0 / 10 (target 27/30 for margin). All 100 official Fotoboek questions are below.",
   "kns_learn":"Learn",
   "kns_drill":"Drill",
@@ -1703,15 +1751,17 @@ en:{
   "listen":"Listen (NL)",
   "next":"Next question",
   "kns_browse":"Browse all 100 official questions (tap a row to drill it)",
+  "spr_short":"Real exam: 22 answers · 30 min · speak aloud",
+  "spr_more":"More options: type or speech-to-text",
   "spr_sub":"Real exam: 10 questions + 12 sentence completions · 30 min · headset · human raters score Adequacy + Pronunciation (0/1 each). If adequacy is 0, pronunciation counts 0 as well. Saying nothing scores 0 for both.",
   "spr_va":"Questions",
-  "spr_av":"Complete sentences",
+  "spr_av":"Sentences",
   "spr_kl":"Sound lab",
-  "spr_sim":"Exam sim 22",
+  "spr_sim":"Exam sim",
   "listen2":"Listen",
   "rec":"Record answer",
   "model":"Show model answer",
-  "nextq":"Next",
+  "nextq":"Skip ›",
   "spr_type":"Or type your answer (no microphone?)",
   "spr_self":"Honest self-score (official 0/1 model) — Adequacy:",
   "adeq1":"It answers the question",
@@ -1724,6 +1774,7 @@ en:{
   "spr_rescue":"Don't answer with only “Ik begrijp het niet” — adequacy 0 gives you 0 for pronunciation too. Say “Even denken…”, then one plausible Dutch sentence. Fit and clarity are scored, not whether it's true.",
   "spr_sim_h":"Speaking exam simulation",
   "spr_sim_p":"10 official questions + 12 sentence completions drawn from the published DUO pools. Speak aloud, then self-score honestly (0/1 × 2). Target: ≥ 80% (35 / 44).",
+  "read_short":"Real exam: 19 questions · 35 min · pass ≈ 14/19",
   "read_sub":"Real exam: 19 questions · 35 min · short everyday texts · choose 1 of 3. Official pass mark is 6.0 / 10 (≈14/19); target 17/19 for safety margin.",
   "read_trick_t":"Read the question first.",
   "read_trick":"1) Read the question. 2) Find one keyword (day, time, place, price, verb). 3) Find that exact spot in the text. 4) Cross out the wrong options. Never leave a question blank.",
@@ -1888,6 +1939,7 @@ fr:{
   "adv3":"Les questions santé KNS et textes de lecture utilisent ton quotidien : huisarts, apotheek, ziekenhuis, verzekering, zorg.",
   "off_h":"Sources officielles — IND, DUO & Naar Nederland",
   "off_sub":"KNS = les 100 questions officielles du Fotoboek. Oral = pools publiés par DUO. Lecture = textes d’entraînement A1 originaux. Vérifie toujours sur les sites officiels.",
+  "kns_short":"Examen : 30 questions · 30 min · seuil ≈ 21/30",
   "kns_sub":"Examen réel : 30 questions · 30 min · photo + audio néerlandais lent · 1 réponse sur 2. Note de réussite officielle : 6,0 / 10 (vise 27/30). Les 100 questions officielles du Fotoboek sont ci-dessous.",
   "kns_learn":"Apprendre",
   "kns_drill":"Entraîner",
@@ -1898,15 +1950,17 @@ fr:{
   "listen":"Écouter (NL)",
   "next":"Question suivante",
   "kns_browse":"Parcourir les 100 questions officielles (touche une ligne)",
+  "spr_short":"Examen : 22 réponses · 30 min · à voix haute",
+  "spr_more":"Plus d’options : taper ou dicter",
   "spr_sub":"Examen réel : 10 questions + 12 phrases à compléter · 30 min · casque · correcteurs humains : Adéquation + Prononciation (0/1). Adéquation 0 = Prononciation 0. Le silence est le seul vrai échec.",
   "spr_va":"Questions",
-  "spr_av":"Phrases à compléter",
+  "spr_av":"Phrases",
   "spr_kl":"Labo sons",
-  "spr_sim":"Simulation 22",
+  "spr_sim":"Simulation",
   "listen2":"Écouter",
   "rec":"Enregistrer",
   "model":"Voir réponse modèle",
-  "nextq":"Suivant",
+  "nextq":"Passer ›",
   "spr_type":"Ou tape ta réponse (pas de micro ?)",
   "spr_self":"Auto-note honnête (modèle officiel 0/1) — Adéquation :",
   "adeq1":"Ça répond à la question",
@@ -1919,6 +1973,7 @@ fr:{
   "spr_rescue":"Ne réponds pas seulement « Ik begrijp het niet » : adéquation 0 donne aussi 0 en prononciation. Dis « Even denken… », puis une phrase néerlandaise plausible. On note la pertinence et la clarté, pas la véracité.",
   "spr_sim_h":"Simulation d’examen oral",
   "spr_sim_p":"10 questions officielles + 12 complétions tirées des pools DUO publiés. Parle à voix haute, puis auto-note-toi honnêtement (0/1 × 2). Objectif : ≥ 80 % (35 / 44).",
+  "read_short":"Examen : 19 questions · 35 min · seuil ≈ 14/19",
   "read_sub":"Examen réel : 19 questions · 35 min · textes courts du quotidien · 1 réponse sur 3. Note officielle : 6,0 / 10 (≈14/19) ; vise 17/19 pour la marge.",
   "read_trick_t":"Lis la QUESTION d’abord.",
   "read_trick":"1) Lis la question. 2) Chasse un mot-clé (jour, heure, lieu, prix, verbe). 3) Trouve cet endroit exact dans le texte. 4) Élimine les pièges et ne laisse jamais vide.",
@@ -2083,6 +2138,7 @@ de:{
   "adv3":"Die KNS-Fragen zu Gesundheit und die Lesetexte nutzen deine Alltagswelt: huisarts, apotheek, ziekenhuis, verzekering, zorg.",
   "off_h":"Offizielle Quellen — IND, DUO & Naar Nederland",
   "off_sub":"KNS = 100 offizielle Fotoboek-Fragen. Sprechen = veröffentlichte DUO-Pools. Lesen = originale A1-Übungstexte. Prüfe die Regeln immer auf den offiziellen Seiten.",
+  "kns_short":"Prüfung: 30 Fragen · 30 Min. · bestanden ab ≈ 21",
   "kns_sub":"Echte Prüfung: 30 Fragen · 30 Min. · Foto + langsames niederländisches Audio · 1 von 2 wählen. Offizielle Bestehensgrenze: 6,0 / 10 (Ziel: 27/30 für Reserve). Unten stehen alle 100 offiziellen Fotoboek-Fragen.",
   "kns_learn":"Lernen",
   "kns_drill":"Üben",
@@ -2093,15 +2149,17 @@ de:{
   "listen":"Anhören (NL)",
   "next":"Nächste Frage",
   "kns_browse":"Alle 100 offiziellen Fragen durchsehen (Zeile tippen zum Üben)",
+  "spr_short":"Prüfung: 22 Antworten · 30 Min. · laut sprechen",
+  "spr_more":"Mehr Optionen: tippen oder diktieren",
   "spr_sub":"Echte Prüfung: 10 Fragen + 12 Satzergänzungen · 30 Min. · Headset · menschliche Prüfer bewerten Angemessenheit + Aussprache (je 0/1). Bei Angemessenheit 0 zählt auch die Aussprache 0. Wenn du nichts sagst, gibt es für beides 0 Punkte.",
   "spr_va":"Fragen",
-  "spr_av":"Sätze ergänzen",
+  "spr_av":"Sätze",
   "spr_kl":"Sound Lab",
-  "spr_sim":"Prüfungssim. 22",
+  "spr_sim":"Prüfungssim.",
   "listen2":"Anhören",
   "rec":"Antwort aufnehmen",
   "model":"Musterantwort anzeigen",
-  "nextq":"Weiter",
+  "nextq":"Weiter ›",
   "spr_type":"Oder tippe deine Antwort (kein Mikrofon?)",
   "spr_self":"Selbstbewertung (offizielles 0/1-Modell) — Angemessenheit:",
   "adeq1":"Sie beantwortet die Frage",
@@ -2114,6 +2172,7 @@ de:{
   "spr_rescue":"Antworte nicht nur mit „Ik begrijp het niet“ — Angemessenheit 0 gibt auch 0 Punkte für die Aussprache. Sag „Even denken…“, dann einen passenden niederländischen Satz. Bewertet werden Passung und Verständlichkeit, nicht ob es wahr ist.",
   "spr_sim_h":"Sprech-Prüfungssimulation",
   "spr_sim_p":"10 offizielle Fragen + 12 Satzergänzungen aus den veröffentlichten DUO-Pools. Sprich laut, dann bewerte dich ehrlich selbst (0/1 × 2). Ziel: ≥ 80 % (35 / 44).",
+  "read_short":"Prüfung: 19 Fragen · 35 Min. · bestanden ab ≈ 14",
   "read_sub":"Echte Prüfung: 19 Fragen · 35 Min. · kurze Alltagstexte · 1 von 3 wählen. Offizielle Bestehensgrenze: 6,0 / 10 (≈14/19); Ziel 17/19 für Reserve.",
   "read_trick_t":"Lies zuerst die FRAGE.",
   "read_trick":"1) Lies die Frage. 2) Finde ein Stichwort (Tag, Zeit, Ort, Preis, Verb). 3) Finde genau diese Stelle im Text. 4) Streiche die falschen Antworten. Lass nie eine Frage leer.",
@@ -2599,6 +2658,30 @@ function updateErrBadge(){
   b.textContent = n; b.style.display = n ? "inline-flex" : "none";
 }
 
+/* ================= EXAM TIMERS =================
+   Runs against a fixed end time: it keeps counting while the phone sleeps or another tab is open,
+   and an expired exam ends when the learner is back on its view. */
+function makeExamTimer(elId, view, onEnd){
+  let deadline = 0, int = null;
+  const t = {
+    view,
+    start(sec){ t.stop(); deadline = Date.now() + sec * 1000; $(elId).style.display = "inline-flex"; t.resume(); },
+    resume(){ if(!deadline || int) return; int = setInterval(tick, 500); tick(); },
+    pause(){ clearInterval(int); int = null; },
+    stop(){ t.pause(); deadline = 0; $(elId).style.display = "none"; }
+  };
+  function tick(){
+    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)), el = $(elId);
+    el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    el.classList.toggle("warn", left < 300);
+    if(left <= 0){ t.stop(); onEnd(); }
+  }
+  return t;
+}
+const knsTimer = makeExamTimer("knsTimer", "kns", () => finishKns(true));
+const readTimer = makeExamTimer("readTimer", "lezen", () => finishRead(true));
+const examTimers = [knsTimer, readTimer];
+
 /* ================= READINESS & HOME ================= */
 function knsLevel(n){ return S.kns[n] || 0; }
 function knsReadyPct(){
@@ -2611,41 +2694,39 @@ function readReadyStats(){
   Object.values(S.read).forEach(r => { ok += r.ok || 0; tot += r.tot || 0; });
   return {ok, tot, pct: tot ? Math.round(ok / tot * 100) : 0};
 }
-function sprReadyPct(){ return S.spr.max ? Math.round(S.spr.pts / S.spr.max * 100) : 0; }
-function overallReady(){
-  const k = knsReadyPct(), hasR = Object.keys(S.read).length > 0, hasS = S.spr.max > 0;
-  if(!hasR && !hasS) return Math.round(k * 0.7);
-  let w = 0.4, sum = k * 0.4;
-  if(hasR){ w += 0.3; sum += readReadyStats().pct * 0.3; }
-  if(hasS){ w += 0.3; sum += sprReadyPct() * 0.3; }
-  const cap = (hasR && hasS) ? 100 : 85;
-  return Math.min(cap, Math.round(sum / w * (cap / 100)));
-}
+/* Readiness = accuracy x amount practised, so a couple of lucky answers can't look like exam-ready. */
+const READY_READ_TARGET = 30, READY_SPR_TARGET = 40; /* different reading questions / scored speaking answers */
+function readPractised(){ return Object.values(S.read).filter(r => r && r.tot > 0).length; }
+function sprPractised(){ return Math.floor((S.spr.max || 0) / 2); }
+function readReadyPct(){ return readReadyStats().pct * Math.min(1, readPractised() / READY_READ_TARGET); }
+function sprReadyPct(){ return S.spr.max ? Math.min(100, S.spr.pts / S.spr.max * 100) * Math.min(1, sprPractised() / READY_SPR_TARGET) : 0; }
+function overallReady(){ return Math.round(knsReadyPct() * 0.4 + readReadyPct() * 0.3 + sprReadyPct() * 0.3); }
 function renderHome(){
   const dl = daysLeft(), fr = isFr();
   $("countPill").textContent = examPassed() ? pick3("Exam was 19 Jan", "Examen passé · 19 jan", "Prüfung war am 19. Jan")
     : dl === 0 ? pick3("Today!", "Aujourd’hui !", "Heute!") : pick3(`${dl}d · Berlin 19 Jan`, `${dl}j · Berlin 19 jan`, `${dl} T. · Berlin 19. Jan`);
-  const k = knsReadyPct(), r = readReadyStats(), s = sprReadyPct(), o = overallReady();
+  const k = knsReadyPct(), r = readReadyStats(), rp = Math.round(readReadyPct()), s = Math.round(sprReadyPct()), o = overallReady();
+  const rn = Math.min(readPractised(), READY_READ_TARGET), sn = Math.min(sprPractised(), READY_SPR_TARGET);
   $("readyPct").textContent = o + "%";
   $("ringArc").style.strokeDashoffset = (351.8 * (1 - o / 100)).toFixed(1);
   $("barKns").style.width = k + "%"; $("barKnsPct").textContent = k + "%";
   const mastered = KNS.filter(q => knsLevel(q.n) >= 3).length, known = KNS.filter(q => knsLevel(q.n) >= 2).length;
   $("barKnsSub").textContent = pick3(`${mastered} mastered · ${known}/100 known`, `${mastered} maîtrisées · ${known}/100 connues`, `${mastered} gemeistert · ${known}/100 bekannt`);
-  $("barRead").style.width = r.pct + "%"; $("barReadPct").textContent = r.tot ? r.pct + "%" : "—";
-  $("barReadSub").textContent = r.tot ? pick3(`${r.ok}/${r.tot} correct`, `${r.ok}/${r.tot} justes`, `${r.ok}/${r.tot} richtig`) : pick3("No attempt yet", "Aucun essai", "Noch kein Versuch");
+  $("barRead").style.width = rp + "%"; $("barReadPct").textContent = r.tot ? rp + "%" : "—";
+  $("barReadSub").textContent = r.tot ? pick3(`${r.pct}% correct · ${rn}/${READY_READ_TARGET} done`, `${r.pct} % justes · ${rn}/${READY_READ_TARGET} faites`, `${r.pct} % richtig · ${rn}/${READY_READ_TARGET} geübt`) : pick3("No attempt yet", "Aucun essai", "Noch kein Versuch");
   $("barSpr").style.width = s + "%"; $("barSprPct").textContent = S.spr.max ? s + "%" : "—";
-  $("barSprSub").textContent = S.spr.max ? `${S.spr.pts}/${S.spr.max} pts` : pick3("No attempt yet", "Aucun essai", "Noch kein Versuch");
+  $("barSprSub").textContent = S.spr.max ? pick3(`${S.spr.pts}/${S.spr.max} pts · ${sn}/${READY_SPR_TARGET} done`, `${S.spr.pts}/${S.spr.max} pts · ${sn}/${READY_SPR_TARGET} faites`, `${S.spr.pts}/${S.spr.max} Pkt. · ${sn}/${READY_SPR_TARGET} geübt`) : pick3("No attempt yet", "Aucun essai", "Noch kein Versuch");
 
   const parts = [
     {k, ic:"KNS",
      t: pick3("Master the 100 KNS questions", "Maîtrise les 100 questions KNS", "Meistere die 100 KNS-Fragen"),
      x: pick3("The real exam draws 30 questions from these 100 official Fotoboek questions.", "Les 30 questions de l’examen viennent de ces 100 questions officielles du Fotoboek.", "Die echte Prüfung stellt 30 Fragen aus diesen 100 offiziellen Fotoboek-Fragen."),
      go: () => startKns("drill")},
-    {k: r.tot ? r.pct : 0, ic:"LEZEN",
+    {k: rp, ic:"LEZEN",
      t: pick3("Train Reading (question first)", "Entraîne la Lecture (question d’abord)", "Übe Lesen (Frage zuerst)"),
      x: pick3("Read the question first, hunt the keyword across 25 short everyday texts.", "Lis la question, chasse le mot-clé dans 25 textes courts du quotidien.", "Lies zuerst die Frage und suche das Stichwort in 25 kurzen Alltagstexten."),
      go: () => startRead("train")},
-    {k: S.spr.max ? s : 0, ic:"SPREKEN",
+    {k: s, ic:"SPREKEN",
      t: pick3("Record 5 speaking answers", "Enregistre 5 réponses orales", "Nimm 5 Antworten zum Sprechen auf"),
      x: pick3("Plausible + understandable = points. Silence = 0. Use your personal model answers.", "Plausible + compréhensible = points. Le silence = 0. Utilise tes réponses personnelles.", "Passend + verständlich = Punkte. Schweigen = 0. Nutze deine persönlichen Musterantworten."),
      go: () => startSpr("va")}
@@ -2734,7 +2815,7 @@ function showView(v){
   if(v === "home") renderHome();
   if(v === "fouten") renderErrors();
   if(v === "plan") renderPlan();
-  if(v !== "lezen") stopReadTimer();
+  examTimers.forEach(t => t.view === v ? t.resume() : t.pause());
   if(typeof stopPacing === "function") stopPacing();
 }
 document.querySelectorAll("#mainNav button").forEach(b => b.onclick = () => showView(b.dataset.view));
@@ -2790,7 +2871,12 @@ function knsPool(){
 }
 function startKns(mode, customQueue){
   knsMode = mode || knsMode;
+  knsTimer.stop();
   showView("kns");
+  const isExam = knsMode === "exam";
+  $("knsTheme").style.display = $("knsShuffle").style.display = isExam ? "none" : ""; /* both would restart a running exam */
+  $("knsProgTxt").style.display = isExam ? "none" : "";
+  if(isExam) knsTimer.start(30 * 60);
   document.querySelectorAll("#knsSeg button").forEach(b => b.classList.toggle("act", b.dataset.mode === knsMode));
   knsQ = customQueue || knsPool();
   knsIdx = 0; knsScore = {ok:0, tot:0}; knsStreak = 0; knsExamLog = [];
@@ -2999,7 +3085,8 @@ $("knsLearnAgain").onclick = e => {
   if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); } else finishKns();
 };
 $("knsNext").onclick = () => { if(knsIdx < knsQ.length - 1){ knsIdx++; renderKnsQ(); } else finishKns(); };
-function finishKns(){
+function finishKns(timeout){
+  knsTimer.stop();
   $("knsCard").style.display = "none"; const r = $("knsResult"); r.style.display = "block";
   const fr = isFr();
   const denom = knsMode === "exam" ? knsQ.length : Math.max(1, knsScore.tot);
@@ -3017,7 +3104,7 @@ function finishKns(){
     updateErrBadge();
   }
   const reviewHtml = missed.length ? `<details class="fold mt" open><summary>${pick3(`Review your ${missed.length} missed questions`, `Revoir tes ${missed.length} erreurs`, `Deine ${missed.length} verpassten Fragen ansehen`)}</summary><div class="foldbody">${missed.map(x => `<p class="small"><b>Q${x.q.n}: ${esc(x.q.q)}</b><br>${pick3("Correct: ", "Bonne réponse : ", "Richtige Antwort: ")}<b>${esc([x.q.a,x.q.b][x.q.c])}</b></p>`).join("")}</div></details>` : "";
-  r.innerHTML = `<h2>${pick3("Round finished", "Série terminée", "Runde fertig")} · ${knsScore.ok} / ${denom} (${pct}%)</h2><p>${esc(msg)}</p><div class="btn-row mt"><button type="button" class="btn" id="knsAgainBtn">${pick3("↻ Play again", "↻ Recommencer", "↻ Noch einmal")}</button><button type="button" class="btn blue" id="knsMistBtn">${pick3("Retry my mistakes", "Retenter mes erreurs", "Meine Fehler wiederholen")} (${S.mistakes.filter(m=>m.type==="kns").length})</button></div>${reviewHtml}`;
+  r.innerHTML = `<h2>${timeout ? pick3("Time! ", "Temps écoulé ! ", "Zeit um! ") : ""}${pick3("Round finished", "Série terminée", "Runde fertig")} · ${knsScore.ok} / ${denom} (${pct}%)</h2><p>${esc(msg)}</p><div class="btn-row mt"><button type="button" class="btn" id="knsAgainBtn">${pick3("↻ Play again", "↻ Recommencer", "↻ Noch einmal")}</button><button type="button" class="btn blue" id="knsMistBtn">${pick3("Retry my mistakes", "Retenter mes erreurs", "Meine Fehler wiederholen")} (${S.mistakes.filter(m=>m.type==="kns").length})</button></div>${reviewHtml}`;
   $("knsAgainBtn").onclick = () => startKns(knsMode);
   $("knsMistBtn").onclick = () => startKns("mistakes");
   window.scrollTo({top:0, behavior:"smooth"});
@@ -3413,6 +3500,7 @@ $("recBtn").onclick = async () => {
     mediaRec.start(); btn.classList.add("rec"); btn.querySelector("span").textContent = pick3("Stop", "Arrêter", "Stopp");
   }catch(e){
     alert(pick3("No microphone access — type your answer below instead. That still trains the sentence.", "Pas d’accès au micro — tape ta réponse ci-dessous à la place.", "Kein Mikrofonzugriff — tippe deine Antwort stattdessen unten ein. Das übt den Satz trotzdem."));
+    $("sprMore").open = true;
     $("sprType").focus();
   }
 };
@@ -3552,7 +3640,7 @@ function finishSprSim(){
 }
 
 /* ================= LEZEN ================= */
-let readMode = "train", readQs = [], readIdx = 0, readAnswered = false, readScore = {ok:0, tot:0}, readTimerInt = null, readExam = false, readExamLog = [];
+let readMode = "train", readQs = [], readIdx = 0, readAnswered = false, readScore = {ok:0, tot:0}, readExam = false, readExamLog = [];
 let readHintOpen = false, readDisplayOpts = [];
 function allReadItems(){ const out = []; READ.forEach(t => t.qs.forEach((q, qi) => out.push({t, q, qi, id: t.id + "_" + qi}))); return out; }
 function smartOrderRead(items){
@@ -3585,18 +3673,16 @@ function highlightProof(text, why){
   catch(e){ return safe; }
 }
 function startRead(mode, customQueue){
-  readMode = mode || readMode; readExam = (readMode === "exam"); showView("lezen");
+  readMode = mode || readMode; readExam = (readMode === "exam"); readTimer.stop(); showView("lezen");
   document.querySelectorAll("#readSeg button").forEach(b => b.classList.toggle("act", b.dataset.mode === readMode));
-  stopReadTimer(); $("readResult").style.display = "none"; $("readCard").style.display = ""; $("readNotice").style.display = "none";
+  $("readResult").style.display = "none"; $("readCard").style.display = ""; $("readNotice").style.display = "none";
   readExamLog = [];
   let items = customQueue || allReadItems();
   if(!customQueue){
     if(readMode === "exam"){
       items = shuffle(items).slice(0, 19);
-      $("readTimer").style.display = "inline-block";
-      startReadTimer(35 * 60);
+      readTimer.start(35 * 60);
     } else {
-      $("readTimer").style.display = "none";
       if(readMode === "mistakes"){
         const ids = new Set(S.mistakes.filter(m => m.type === "lezen").map(m => m.id));
         items = items.filter(x => ids.has(x.id));
@@ -3611,8 +3697,6 @@ function startRead(mode, customQueue){
         items = smartOrderRead(items);
       }
     }
-  } else {
-    $("readTimer").style.display = "none";
   }
   readQs = items; readIdx = 0; readScore = {ok:0, tot:0};
   renderReadQ(); renderReadProg();
@@ -3624,18 +3708,6 @@ function renderReadProg(){
   if($("readProg")) $("readProg").style.width = pct + "%";
   $("readProgTxt").innerHTML = pick3(`Training so far: <b>${r.ok} / ${r.tot}</b> correct${r.tot?` (${r.pct}%)`:""} · <b>${mast}</b> mastered (★) · Target: <b>17/19</b>.`, `Entraînement : <b>${r.ok} / ${r.tot}</b> justes${r.tot?` (${r.pct}%)`:""} · <b>${mast}</b> maîtrisées (★) · Objectif : <b>17/19</b>.`, `Training bisher: <b>${r.ok} / ${r.tot}</b> richtig${r.tot?` (${r.pct}%)`:""} · <b>${mast}</b> gemeistert (★) · Ziel: <b>17/19</b>.`);
 }
-function startReadTimer(sec){
-  let left = sec; const el = $("readTimer");
-  const tick = () => {
-    const m = Math.floor(left / 60), s = left % 60;
-    el.textContent = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
-    el.classList.toggle("warn", left < 300);
-    if(left <= 0){ stopReadTimer(); finishRead(true); }
-    left--;
-  };
-  tick(); readTimerInt = setInterval(tick, 1000);
-}
-function stopReadTimer(){ if(readTimerInt){ clearInterval(readTimerInt); readTimerInt = null; } }
 function renderReadHint(it){
   const wrap = $("readHintWrap"), btn = $("readHintBtn"), lbl = $("readHintBtnTxt"), panel = $("readHintPanel");
   if(!wrap || !btn || !panel) return;
@@ -3734,7 +3806,7 @@ $("readHintBtn").onclick = () => {
 };
 $("readNext").onclick = () => { if(readIdx < readQs.length - 1){ readIdx++; renderReadQ(); } else finishRead(false); };
 function finishRead(timeout){
-  stopReadTimer(); $("readTimer").style.display = "none";
+  readTimer.stop();
   const r = $("readResult"), fr = isFr(); r.style.display = "block"; $("readNext").style.display = "none";
   const denom = readExam ? readQs.length : Math.max(1, readScore.tot);
   const pct = Math.round(readScore.ok / denom * 100);
@@ -5247,7 +5319,7 @@ var STEPS_EN = [
    b:"<b>Learn</b> = flip the photo card and say the answer aloud. <b>Drill</b> = smart priority order. <b>Exam sim 30</b> = real conditions, no instant feedback. <b>5 in a row = ★ Mastered</b>. Try it live:<br><button type=\"button\" class=\"btn secondary mt\" id=\"gFlipDemo\">Flip demo card ↻</button>",
    btn:"Open KNS — Learn", view:"kns", target:"#knsCard", learn:true},
   {k:"Reading · Question first", t:"Question first, keyword second.",
-   b:"In Reading, look at the <b>question on the right first</b>, pick one keyword, then hunt it in the <b>sticky document on the left</b>. In Train mode the proof words highlight automatically — that is the exact gesture of the real exam.",
+   b:"In Reading, read the <b>question first</b>, pick one keyword, then hunt it in the <b>text</b>. In Train mode the proof words highlight automatically — that is the exact gesture of the real exam.",
    btn:"Open Reading", view:"lezen", target:"#readCard"},
   {k:"Mistakes · Sync", t:"Mistakes, milestones, and sync",
    b:"Wrong answers wait in your <b>Mistake Vault</b> until you pass them on <b>2 different days</b>. <b>Mastery Milestones</b> sit below it. Moving between PC and phone? Tap <b>Sync</b> in the top bar (on phone, open the <b>⋯ More</b> menu) — scan the QR code with your iPhone camera and your progress merges. You don’t need an account.",
@@ -5267,7 +5339,7 @@ var STEPS_FR = [
    b:"<b>Apprendre</b> = retourne la carte photo et dis la réponse à voix haute. <b>S’entraîner</b> = ordre de priorité intelligent. <b>Sim examen 30</b> = conditions réelles, sans retour immédiat. <b>5 bonnes réponses d’affilée = ★ Maîtrisée</b>. Essaie en direct :<br><button type=\"button\" class=\"btn secondary mt\" id=\"gFlipDemo\">Retourner la carte démo ↻</button>",
    btn:"Ouvrir KNS — Apprendre", view:"kns", target:"#knsCard", learn:true},
   {k:"Lecture · Question d’abord", t:"La question d’abord, le mot-clé ensuite.",
-   b:"En Lecture, regarde d’abord la <b>question à droite</b>, choisis un mot-clé, puis chasse-le dans le <b>document épinglé à gauche</b>. En mode Entraînement, les mots-preuves se surlignent tout seuls — c’est exactement le geste de l’examen réel.",
+   b:"En Lecture, lis d’abord la <b>question</b>, choisis un mot-clé, puis chasse-le dans le <b>texte</b>. En mode Entraînement, les mots-preuves se surlignent tout seuls — c’est exactement le geste de l’examen réel.",
    btn:"Ouvrir la Lecture", view:"lezen", target:"#readCard"},
   {k:"Erreurs · Synchro", t:"Erreurs, jalons et synchro",
    b:"Les erreurs t’attendent dans ton <b>Coffre des erreurs</b> jusqu’à 2 réussites sur <b>2 jours différents</b>. Les <b>jalons de maîtrise</b> sont juste en dessous. Entre ton PC et ton téléphone ? Touche <b>Synchro</b> dans la barre du haut (sur téléphone, menu <b>⋯ Plus</b>) — scanne le QR code avec l’appareil photo de ton iPhone et tout fusionne automatiquement. Aucun compte requis.",
@@ -5287,7 +5359,7 @@ var STEPS_DE = [
    b:"<b>Lernen</b> = Drehe die Fotokarte um und sage die Antwort laut. <b>Üben</b> = clevere Reihenfolge nach Priorität. <b>Prüfungssim. 30</b> = echte Bedingungen, ohne sofortiges Feedback. <b>5 richtige in Folge = ★ Gemeistert</b>. Probiere es live:<br><button type=\"button\" class=\"btn secondary mt\" id=\"gFlipDemo\">Demo-Karte drehen ↻</button>",
    btn:"KNS öffnen — Lernen", view:"kns", target:"#knsCard", learn:true},
   {k:"Lesen · Frage zuerst", t:"Zuerst die Frage, dann das Stichwort.",
-   b:"Beim Lesen schaue dir <b>zuerst die Frage rechts</b> an, wähle ein Stichwort und suche es dann im <b>angehefteten Dokument links</b>. Im Trainingsmodus werden die Beweiswörter automatisch markiert — genau wie in der echten Prüfung.",
+   b:"Beim Lesen lies <b>zuerst die Frage</b>, wähle ein Stichwort und suche es dann im <b>Text</b>. Im Trainingsmodus werden die Beweiswörter automatisch markiert — genau wie in der echten Prüfung.",
    btn:"Lesen öffnen", view:"lezen", target:"#readCard"},
   {k:"Fehler · Sync", t:"Fehler, Meilensteine und Sync.",
    b:"Falsche Antworten warten in deiner <b>Fehlerliste</b>, bis du sie an <b>2 verschiedenen Tagen</b> richtig beantwortest. Darunter stehen die <b>Meilensteine der Meisterschaft</b>. Wechselst du zwischen PC und Handy? Tippe in der oberen Leiste auf <b>Sync</b> (auf dem Handy im Menü <b>⋯ Mehr</b>) — scanne den QR-Code mit deiner iPhone-Kamera, und dein Fortschritt wird zusammengeführt. Du brauchst kein Konto.",
