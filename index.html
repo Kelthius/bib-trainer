@@ -2273,6 +2273,7 @@ Object.keys(S.kns).forEach(k => { if(S.kns[k] >= 3 && !S.knsStreak[k]) S.knsStre
 S.read = S.read || {};
 S.spr = S.spr || {pts:0, max:0, items:{}};
 S.mistakes = S.mistakes || [];
+S.cleared = S.cleared || {};
 S.daily = S.daily || {};
 S.check = S.check || {};
 S.exempt = S.exempt || {};
@@ -2290,6 +2291,7 @@ const XP_GOAL = 50;
 function $(id){ return document.getElementById(id); }
 function todayKey(d){ d = d || new Date(); const x = new Date(d.getTime() - d.getTimezoneOffset()*60000); return x.toISOString().slice(0,10); }
 function daysLeft(){ const t = new Date(); t.setHours(0,0,0,0); return Math.max(0, Math.ceil((new Date(EXAM_DATE).setHours(0,0,0,0) - t)/86400000)); }
+function examPassed(){ return todayKey() > todayKey(EXAM_DATE); }
 function shuffle(a){ a = a.slice(); for(let i=a.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
@@ -2493,7 +2495,8 @@ function _shouldUseHosted(file){
     return !(v && _voiceScore(v) >= 75);
   }catch(e){ return true; }
 }
-function speak(text, rate){
+/* onDone fires once when playback ends naturally; it does not fire if the audio is stopped or replaced. */
+function speak(text, rate, onDone){
   const clean = String(text).replace(/\s+/g, " ").trim(); if(!clean) return;
   if(S.soundOn === false){
     const now = Date.now();
@@ -2510,24 +2513,24 @@ function speak(text, rate){
     let fellBack = false;
     const fallback = () => {
       if(fellBack || seq !== _ttsSeq) return;
-      fellBack = true; _curAudio = null; _speakTTS(clean, rate);
+      fellBack = true; _curAudio = null; _speakTTS(clean, rate, onDone);
     };
     try{
       const a = new Audio(file); _curAudio = a;
       const base = (typeof rate === "number" && rate > 0) ? rate : _voiceRate;
       a.playbackRate = Math.min(1.25, Math.max(0.6, base / 0.88));
-      a.onended = () => { if(_curAudio === a) _curAudio = null; };
+      a.onended = () => { if(_curAudio === a) _curAudio = null; if(onDone && seq === _ttsSeq) onDone(); };
       a.onerror = fallback;
       const p = a.play(); if(p && p.catch) p.catch(fallback);
       return;
     }catch(e){ fallback(); return; }
   }
   if(seq !== _ttsSeq) return;
-  _speakTTS(clean, rate);
+  _speakTTS(clean, rate, onDone);
 }
-function _speakTTS(text, rate){
+function _speakTTS(text, rate, onDone){
   try{
-    if(!("speechSynthesis" in window)) return;
+    if(!("speechSynthesis" in window)){ if(onDone) onDone(); return; }
     const clean = String(text).replace(/\s+/g, " ").trim(); if(!clean) return;
     if(_ttsTimer){ clearTimeout(_ttsTimer); _ttsTimer = null; }
     speechSynthesis.cancel();
@@ -2543,6 +2546,7 @@ function _speakTTS(text, rate){
         u.lang = (v && v.lang) || "nl-NL"; if(v) u.voice = v;
         u.rate = Math.min(1.05, Math.max(0.5, base * (i % 2 ? 0.97 : 1.0)));
         u.pitch = part.endsWith("?") ? 1.06 : 0.98;
+        if(onDone && i === parts.length - 1) u.onend = u.onerror = () => { if(seq === _ttsSeq) onDone(); };
         speechSynthesis.speak(u);
       });
     }, 35);
@@ -2568,6 +2572,11 @@ function addMistake(type, id, label, sub){
   else S.mistakes.push({type, id, label, sub, count:1, okDays:[], ts:Date.now()});
   save(); updateErrBadge();
 }
+/* Remember when a mistake was cleared, so a sync with a device that still lists it can't bring it back. */
+function markCleared(type, id){
+  S.cleared = S.cleared || {};
+  S.cleared[type + "::" + id] = Date.now();
+}
 function recordMistakePass(type, id){
   const m = S.mistakes.find(x => x.type === type && x.id === id);
   if(!m) return;
@@ -2575,11 +2584,13 @@ function recordMistakePass(type, id){
   m.okDays = Array.isArray(m.okDays) ? m.okDays : [];
   if(!m.okDays.includes(t)) m.okDays.push(t);
   if(m.okDays.length >= 2){
+    markCleared(type, id);
     S.mistakes = S.mistakes.filter(x => !(x.type === type && x.id === id));
   }
   save(); updateErrBadge();
 }
 function clearMistake(type, id){
+  markCleared(type, id);
   S.mistakes = S.mistakes.filter(x => !(x.type === type && x.id === id));
   save(); updateErrBadge(); renderErrors(); renderHome(); renderKnsProg(); renderKnsBrowse();
 }
@@ -2612,7 +2623,8 @@ function overallReady(){
 }
 function renderHome(){
   const dl = daysLeft(), fr = isFr();
-  $("countPill").textContent = dl === 0 ? pick3("Today!", "Aujourd’hui !", "Heute!") : pick3(`${dl}d · Berlin 19 Jan`, `${dl}j · Berlin 19 jan`, `${dl} T. · Berlin 19. Jan`);
+  $("countPill").textContent = examPassed() ? pick3("Exam was 19 Jan", "Examen passé · 19 jan", "Prüfung war am 19. Jan")
+    : dl === 0 ? pick3("Today!", "Aujourd’hui !", "Heute!") : pick3(`${dl}d · Berlin 19 Jan`, `${dl}j · Berlin 19 jan`, `${dl} T. · Berlin 19. Jan`);
   const k = knsReadyPct(), r = readReadyStats(), s = sprReadyPct(), o = overallReady();
   $("readyPct").textContent = o + "%";
   $("ringArc").style.strokeDashoffset = (351.8 * (1 - o / 100)).toFixed(1);
@@ -2662,7 +2674,9 @@ function renderDaily(){
     {k:"t3", label: pick3("1 Reading text (question first)", "1 texte de Lecture (question d’abord)", "1 Lesetext (Frage zuerst)"), go:"lezen"}
   ];
   const doneCount = Object.values(d).filter(Boolean).length;
-  $("dailySub").textContent = doneCount === 3
+  $("dailySub").textContent = doneCount === 3 && daysLeft() === 0
+    ? pick3("That's all three blocks. Well done.", "Les trois blocs sont faits. Bravo.", "Alle drei Blöcke geschafft. Gut gemacht.")
+    : doneCount === 3
     ? pick3(`That's all three blocks. ${daysLeft()} days left — keep going like this.`, `Journée parfaite — c’est ainsi que ${daysLeft()} jours mènent à la réussite.`, `Alle drei Blöcke geschafft. Noch ${daysLeft()} Tage — mach so weiter.`)
     : tr("daily_sub");
   $("dailyList").innerHTML = tasks.map(t =>
@@ -3805,7 +3819,7 @@ function renderErrors(){
     const statusChip = passedToday
       ? `<span class="mbadge">${pick3("Passed today · retry tomorrow", "Réussi aujourd’hui · à revoir demain", "Heute geschafft · morgen wiederholen")}</span>`
       : `<span class="vfocus">${pick3("Due today", "À revoir aujourd’hui", "Heute fällig")}</span>`;
-    return `<div class="mistake"><div class="card-head"><span class="tag ${tagCls}">${typeLbl}</span>${statusChip}<span class="small">×${m.count} · ${okDays.length}/2 ${pick3("days", "jours", "Tage")}</span><div class="btn-row" style="margin-left:auto"><button type="button" class="btn secondary" data-retry="${idx}">${pick3("↻ Retry", "↻ Retenter", "↻ Wiederholen")}</button><button type="button" class="btn secondary" data-done="${idx}">${pick3("Mastered", "Maîtrisé", "Gemeistert")}</button></div></div><div class="mt"><b>${esc(m.label)}</b></div><div class="small">${esc(m.sub || "")}</div></div>`;
+    return `<div class="mistake"><div class="card-head"><span class="tag ${tagCls}">${typeLbl}</span>${statusChip}<span class="small">×${Number(m.count) || 1} · ${okDays.length}/2 ${pick3("days", "jours", "Tage")}</span><div class="btn-row" style="margin-left:auto"><button type="button" class="btn secondary" data-retry="${idx}">${pick3("↻ Retry", "↻ Retenter", "↻ Wiederholen")}</button><button type="button" class="btn secondary" data-done="${idx}">${pick3("Mastered", "Maîtrisé", "Gemeistert")}</button></div></div><div class="mt"><b>${esc(m.label)}</b></div><div class="small">${esc(m.sub || "")}</div></div>`;
   }).join("");
   box.querySelectorAll("[data-retry]").forEach(b => b.onclick = () => retryMistake(S.mistakes[+b.dataset.retry]));
   box.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
@@ -3847,7 +3861,7 @@ $("errRetryAll").onclick = () => {
     startSpr(isAv ? "aanvul" : "va", sameKind.length ? sameKind : [group[0].label]);
   }
 };
-$("errClear").onclick = () => { S.mistakes = []; save(); updateErrBadge(); renderErrors(); renderHome(); };
+$("errClear").onclick = () => { S.mistakes.forEach(m => markCleared(m.type, m.id)); S.mistakes = []; save(); updateErrBadge(); renderErrors(); renderHome(); };
 
 /* ================= PLAN ================= */
 function getExemptions(){
@@ -3867,6 +3881,8 @@ function renderPlan(){
   const dl = daysLeft(), fr = isFr();
   $("planSub").innerHTML = dl > 0
     ? pick3(`Still <b>${dl} days</b> to the exam. Short blocks each day work better than one long cram.`, `Il reste <b>${dl} jours</b> avant l’examen. Des blocs courts quotidiens battent le bachotage.`, `Noch <b>${dl} Tage</b> bis zur Prüfung. Kurze Blöcke jeden Tag wirken besser als ein Lernmarathon.`)
+    : examPassed()
+    ? pick3("The exam date has passed. Results come by email within 8 weeks. You can keep practising here.", "La date de l’examen est passée. Le résultat arrive par e-mail sous 8 semaines. Tu peux continuer à t’entraîner ici.", "Der Prüfungstermin ist vorbei. Das Ergebnis kommt innerhalb von 8 Wochen per E-Mail. Du kannst hier weiter üben.")
     : pick3("Exam day in Berlin. Breathe. You're prepared.", "Jour J — Berlin. Respire. Tu es prête.", "Prüfungstag in Berlin. Atme durch. Du bist vorbereitet.");
   const steps = pick3([
     {d:"Phase 1 — Foundation", x:"KNS: learn all 100 in chunks of 25. Speaking: fill in your personal facts and record your 20 core answers. Reading: 1 text a day, question first."},
@@ -3887,7 +3903,7 @@ function renderPlan(){
     {d:"Letzte 3 Tage — reduzieren", x:"Höchstens eine leichte Simulation pro Tag. Lies die 4 KNS-Fallen noch einmal. Packe alle 5 Unterlagen (Pass, deutscher Aufenthaltstitel, DUO-Zahlungsnachweis, Termin-E-Mail, Foto)."},
     {d:"19. Januar — Berlin", x:"Komme 30 Minuten zu früh zur Klosterstraße 50. Merke dir die Schweigeregel: Jeder passende niederländische Satz zählt Punkte. Ergebnis per E-Mail innerhalb von 8 Wochen."}
   ]);
-  const phase = dl > 21 ? 0 : dl > 8 ? 1 : dl > 3 ? 2 : dl > 0 ? 3 : 4;
+  const phase = dl > 21 ? 0 : dl > 8 ? 1 : dl > 3 ? 2 : dl > 0 ? 3 : examPassed() ? 5 : 4;
   $("timeline").innerHTML = steps.map((s, i) =>
     `<div class="tstep ${i<phase?"done":""}${i===phase?" now":""}"><b>${esc(s.d)}</b>${i===phase?` <span class="chip o">${pick3("← you are here", "← tu es ici", "← du bist hier")}</span>`:""}<p class="small" style="margin:0.2rem 0 0">${esc(s.x)}</p></div>`
   ).join("");
@@ -3985,8 +4001,15 @@ function packSync(st){
   });
   const m = (src.mistakes || []).map(x => [
     SYNC_TYPE_CODES[x.type] !== undefined ? SYNC_TYPE_CODES[x.type] : 0,
-    x.type === "spreken" ? sprKeyToCode(x.id) : x.id, x.count || 1, Array.isArray(x.okDays) ? x.okDays : []
+    x.type === "spreken" ? sprKeyToCode(x.id) : x.id, x.count || 1, Array.isArray(x.okDays) ? x.okDays : [], Math.floor((x.ts || 0) / 1000).toString(36)
   ]);
+  /* Seconds in base 36 keep the QR small; cleared rounds up and mistakes round down so order is preserved. */
+  const cl = {};
+  Object.keys(src.cleared || {}).sort().forEach(key => {
+    const at = key.indexOf("::"), type = key.slice(0, at), id = key.slice(at + 2);
+    if(at < 0 || SYNC_TYPE_CODES[type] === undefined) return;
+    cl[SYNC_TYPE_CODES[type] + (type === "spreken" ? sprKeyToCode(id) : id)] = Math.ceil((src.cleared[key] || 0) / 1000).toString(36);
+  });
   const d = {};
   Object.keys(src.daily || {}).sort().slice(-14).forEach(k => { d[k] = src.daily[k]; });
   const truthyKeys = o => Object.keys(o || {}).filter(k => o[k]);
@@ -4002,12 +4025,13 @@ function packSync(st){
     st: [(src.streak && src.streak.n) || 0, (src.streak && src.streak.last) || "", (src.streak && src.streak.longest) || 0],
     fd: src.firstDay || "", x: src.xp || 0,
     xd: [(src.xpDay && src.xpDay.date) || "", (src.xpDay && src.xpDay.pts) || 0],
-    d, c: truthyKeys(src.check), e: truthyKeys(src.exempt), pf, sm
+    d, c: truthyKeys(src.check), e: truthyKeys(src.exempt), pf, sm,
+    ...(Object.keys(cl).length ? {cl} : {})
   };
 }
 function unpackSync(p){
   const src = p || {};
-  const out = {kns:{}, knsStreak:{}, knsSeen:{}, read:{}, spr:{pts:0, max:0, items:{}}, mistakes:[], daily:{}, check:{}, exempt:{}, pf:{}, sims:[], xp:0, xpDay:{date:"", pts:0}, streak:{n:0, last:"", longest:0}, streakDays:[], firstDay:""};
+  const out = {kns:{}, knsStreak:{}, knsSeen:{}, read:{}, spr:{pts:0, max:0, items:{}}, mistakes:[], cleared:{}, daily:{}, check:{}, exempt:{}, pf:{}, sims:[], xp:0, xpDay:{date:"", pts:0}, streak:{n:0, last:"", longest:0}, streakDays:[], firstDay:""};
   const kk = String(src.k || ""), ks = String(src.ks || "");
   for(let n = 1; n <= 100; n++){
     const lv = parseInt(kk[n - 1] || "0", 10) || 0;
@@ -4045,7 +4069,11 @@ function unpackSync(p){
       catch(e){ sub = (pick3("Model: ", "Modèle : ", "Muster: ")) + label; }
       id = fullId;
     }
-    out.mistakes.push({type, id, label, sub, count:row[2] || 1, okDays:Array.isArray(row[3]) ? row[3] : [], ts:0});
+    out.mistakes.push({type, id, label, sub, count:row[2] || 1, okDays:Array.isArray(row[3]) ? row[3] : [], ts:(parseInt(row[4] || "0", 36) || 0) * 1000});
+  });
+  Object.keys(src.cl || {}).forEach(code => {
+    const type = typeNames[code[0]], id = code.slice(1);
+    if(type) out.cleared[type + "::" + (type === "spreken" ? sprCodeToKey(id) : id)] = (parseInt(src.cl[code] || "0", 36) || 0) * 1000;
   });
   out.streakDays = Array.isArray(src.sd) ? src.sd.slice() : [];
   if(Array.isArray(src.st)) out.streak = {n:src.st[0] || 0, last:src.st[1] || "", longest:src.st[2] || 0};
@@ -4073,7 +4101,41 @@ async function encodeSyncPayload(){
   }
   return "BIB5U:" + b64uEncode(raw);
 }
+/* Sync links and backup files are untrusted input: force every field to its expected type. */
+function cleanProgress(inc){
+  const obj = v => (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  const arr = v => Array.isArray(v) ? v : [];
+  const num = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; };
+  const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? String(v) : "";
+  const map = (o, f) => { const r = {}; Object.keys(obj(o)).forEach(k => { r[k] = f(o[k]); }); return r; };
+  const out = Object.assign({}, obj(inc));
+  const set = (k, f) => { if(out[k] !== undefined) out[k] = f(out[k]); };
+  ["kns", "knsStreak", "cleared"].forEach(k => set(k, v => map(v, num)));
+  set("knsSeen", v => map(v, x => ({ok:num(obj(x).ok), tot:num(obj(x).tot), lastDay:day(obj(x).lastDay)})));
+  set("read", v => map(v, x => { x = obj(x); return {ok:num(x.ok), tot:num(x.tot), streak:num(x.streak), mastered:!!x.mastered, lastDay:day(x.lastDay)}; }));
+  set("spr", v => ({pts:num(obj(v).pts), max:num(obj(v).max), items:map(obj(v).items, x => { x = obj(x); return {a:num(x.a), p:num(x.p), streak:num(x.streak), mastered:!!x.mastered, lastDay:day(x.lastDay)}; })}));
+  set("mistakes", v => arr(v).map(obj).filter(m => SYNC_TYPE_CODES[m.type] !== undefined).map(m => ({
+    type:m.type, id:m.type === "kns" ? num(m.id) : String(m.id), label:String(m.label || ""), sub:String(m.sub || ""),
+    count:num(m.count) || 1, okDays:arr(m.okDays).map(day).filter(Boolean), ts:num(m.ts)
+  })));
+  set("sims", v => arr(v).map(obj).map(x => Object.assign({}, x, {ok:num(x.ok), tot:num(x.tot), ts:num(x.ts)})));
+  set("pf", v => map(v, x => String(x == null ? "" : x)));
+  ["check", "exempt"].forEach(k => set(k, v => map(v, Boolean)));
+  set("daily", v => map(v, x => map(x, Boolean)));
+  set("xp", num);
+  set("xpDay", v => ({date:day(obj(v).date), pts:num(obj(v).pts)}));
+  set("streak", v => ({n:num(obj(v).n), last:day(obj(v).last), longest:num(obj(v).longest)}));
+  set("streakDays", v => arr(v).map(day).filter(Boolean));
+  set("firstDay", day);
+  return out;
+}
 async function decodeSyncInput(rawText){
+  const payload = await decodeSyncRaw(rawText);
+  if(!payload || !payload.S || typeof payload.S !== "object") throw new Error("Bad payload");
+  payload.S = cleanProgress(payload.S);
+  return payload;
+}
+async function decodeSyncRaw(rawText){
   let t = String(rawText || "").trim();
   if(!t) throw new Error("Empty");
   const hashIdx = t.indexOf("#sync=");
@@ -4115,7 +4177,7 @@ async function decodeSyncInput(rawText){
 }
 function mergeProgress(inc){
   if(!inc || typeof inc !== "object") return;
-  const a = S, b = inc;
+  const a = S, b = cleanProgress(inc);
   a.kns = a.kns || {}; a.knsStreak = a.knsStreak || {}; a.knsSeen = a.knsSeen || {};
   Object.keys(b.kns || {}).forEach(k => { a.kns[k] = Math.max(a.kns[k] || 0, b.kns[k] || 0); });
   Object.keys(b.knsStreak || {}).forEach(k => { a.knsStreak[k] = Math.max(a.knsStreak[k] || 0, b.knsStreak[k] || 0); });
@@ -4167,6 +4229,8 @@ function mergeProgress(inc){
   });
   a.pf = a.pf || {};
   Object.keys(b.pf || {}).forEach(k => { if(!a.pf[k] && b.pf[k]) a.pf[k] = b.pf[k]; });
+  a.cleared = a.cleared || {};
+  Object.keys(b.cleared || {}).forEach(k => { a.cleared[k] = Math.max(a.cleared[k] || 0, b.cleared[k] || 0); });
   const mMap = new Map();
   [...(a.mistakes || []), ...(b.mistakes || [])].forEach(m => {
     const key = m.type + "::" + m.id;
@@ -4178,7 +4242,11 @@ function mergeProgress(inc){
       ex.ts = Math.max(ex.ts || 0, m.ts || 0);
     }
   });
-  a.mistakes = [...mMap.values()].filter(m => (m.okDays || []).length < 2);
+  a.mistakes = [...mMap.values()].filter(m => {
+    const key = m.type + "::" + m.id;
+    if((m.okDays || []).length >= 2){ a.cleared[key] = Math.max(a.cleared[key] || 0, Date.now()); return false; }
+    return !(a.cleared[key] && a.cleared[key] >= (m.ts || 0)); /* missed again after clearing = stays */
+  });
   const simMap = new Map();
   [...(a.sims || []), ...(b.sims || [])].forEach(x => { if(x && x.ts) simMap.set(x.ts, x); });
   a.sims = [...simMap.values()].sort((x, y) => x.ts - y.ts);
@@ -4196,7 +4264,7 @@ window.__bibMergeSync = (payload, quiet) => {
 };
 window.__bibReplaceSync = (payload) => {
   if(!payload || !payload.S) return;
-  S = Object.assign({kns:{}, knsSeen:{}, knsStreak:{}, read:{}, spr:{pts:0,max:0,items:{}}, mistakes:[], daily:{}, check:{}, exempt:{}, pf:{}, sims:[], xp:0, xpDay:{date:"",pts:0}, streak:{n:0,last:"",longest:0}, streakDays:[], firstDay:"", audioSource:"auto"}, payload.S);
+  S = Object.assign({kns:{}, knsSeen:{}, knsStreak:{}, read:{}, spr:{pts:0,max:0,items:{}}, mistakes:[], cleared:{}, daily:{}, check:{}, exempt:{}, pf:{}, sims:[], xp:0, xpDay:{date:"",pts:0}, streak:{n:0,last:"",longest:0}, streakDays:[], firstDay:"", audioSource:"auto"}, cleanProgress(payload.S));
   save();
   [["pfCity","city"],["pfNow","now"],["pfWork","work"],["pfStart","start"],["pfWake","wake"],["pfTravel","travel"]].forEach(([id, key]) => {
     const el = $(id); if(el) el.value = S.pf[key] || "";
@@ -4252,10 +4320,10 @@ function startPacing(){
   const tag = ++paceTag, fr = isFr();
   const st = $("paceStatus"), secs = $("paceSecs"), fill = $("paceFill");
   if(st) st.textContent = pick3("Listen to the prompt…", "Écoute la question…", "Höre die Frage …");
-  speak(it.q, 0.82);
-  const delay = Math.min(3200, 800 + it.q.length * 40);
-  paceTo = setTimeout(() => {
-    if(tag !== paceTag) return;
+  /* Beep only after the prompt has finished. The long timeout is a safety net for browsers that never report the end. */
+  const begin = () => {
+    if(tag !== paceTag || paceInt) return;
+    clearTimeout(paceTo); paceTo = null;
     playBeep();
     const DUR = 15000, t0 = Date.now();
     paceInt = setInterval(() => {
@@ -4269,7 +4337,15 @@ function startPacing(){
       }
       if(rem <= 0){ clearInterval(paceInt); paceInt = null; }
     }, 100);
-  }, delay);
+  };
+  const muted = S.soundOn === false;
+  let promptDone = false;
+  paceTo = setTimeout(begin, muted ? Math.min(3200, 800 + it.q.length * 40) : 6000 + it.q.length * 120);
+  speak(it.q, 0.82, () => {
+    if(promptDone || tag !== paceTag) return;
+    promptDone = true;
+    clearTimeout(paceTo); paceTo = setTimeout(begin, 250);
+  });
 }
 if($("pacePlayBtn")) $("pacePlayBtn").onclick = () => startPacing();
 if($("paceStopBtn")) $("paceStopBtn").onclick = () => stopPacing();
@@ -5152,7 +5228,7 @@ window.addEventListener("hashchange", handleSyncHash);
 /* ---------- GUIDE (first run + replay, EN + FR) ---------- */
 function step1Title(){
   var d = (typeof daysLeft === "function") ? daysLeft() : null;
-  var has = (d !== null && !isNaN(d));
+  var has = (d !== null && !isNaN(d) && d > 0);
   if(LANG === "de") return has ? ("Eine Prüfung. Drei Teile. Noch " + d + " Tage.") : "Eine Prüfung. Drei Teile.";
   if(isFr()) return has ? ("Un examen. Trois parties. " + d + " jours.") : "Un examen. Trois parties.";
   return has ? ("One exam. Three parts. " + d + " days left.") : "One exam. Three parts.";
