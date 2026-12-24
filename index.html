@@ -30,8 +30,11 @@
   --muted:#4b5d73;
   --line:#d4dde8;
   --line-soft:#e5ecf4;
-  --topbar-bg:rgba(244,246,249,0.86);
-  --nav-bg:rgba(255,255,255,0.9);
+  --topbar-bg:rgba(244,246,249,0.66);
+  --nav-bg:rgba(255,255,255,0.58);
+  --menu-bg:rgba(255,255,255,0.8);
+  --glass-line:rgba(16,38,65,0.12);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,0.95),inset 1px 0 0 rgba(255,255,255,0.55),inset -1px 0 0 rgba(255,255,255,0.55),inset 0 -1px 0 rgba(255,255,255,0.4),inset 0 -8px 14px -10px rgba(16,38,65,0.16);
   --clue-bg:rgba(234,158,34,0.28);
   --hero:#102941;
   --hero-muted:#a9bdd4;
@@ -76,8 +79,11 @@
   --muted:#9eb2c8;
   --line:#2a3c52;
   --line-soft:#1c2b3d;
-  --topbar-bg:rgba(11,18,27,0.86);
-  --nav-bg:rgba(19,30,43,0.86);
+  --topbar-bg:rgba(11,18,27,0.66);
+  --nav-bg:rgba(24,37,53,0.72);
+  --menu-bg:rgba(24,37,53,0.82);
+  --glass-line:rgba(255,255,255,0.1);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,0.3),inset 1px 0 0 rgba(255,255,255,0.09),inset -1px 0 0 rgba(255,255,255,0.09),inset 0 -1px 0 rgba(255,255,255,0.12),inset 0 10px 16px -12px rgba(255,255,255,0.22);
   --clue-bg:rgba(238,194,94,0.26);
   --hero:#0e1e32;
   --hero-muted:#a9bdd4;
@@ -132,11 +138,16 @@ button{cursor:pointer}
   position:sticky;top:0;z-index:90;
   min-height:min(3.5rem,68px);padding:0.35rem 1rem;
   display:flex;align-items:center;gap:0.5rem;
-  background:var(--topbar-bg);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  backdrop-filter:blur(20px) saturate(160%);
-  border-bottom:1px solid var(--line-soft);
 }
+/* The glass sits on a pseudo-element: a backdrop-filter on .topbar itself would stop the More menu inside it from blurring the page */
+.topbar::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--topbar-bg);
+  -webkit-backdrop-filter:blur(14px) saturate(180%);
+  backdrop-filter:blur(14px) saturate(180%);
+  border-bottom:1px solid var(--glass-line);
+}
+.topbar .iconbtn:not([aria-pressed="true"]),.topbar .logo small{color:var(--ink)}
 .logo{display:flex;align-items:center;gap:0.6rem;min-width:0;color:var(--ink);font-weight:700;font-size:min(0.95rem,17px);letter-spacing:-0.01em}
 .logomark{flex:none;width:min(2rem,36px);height:min(2rem,36px);border-radius:8px;background:var(--accent-fill);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:750;font-size:min(0.72rem,13px);letter-spacing:0.04em}
 .logo-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
@@ -163,14 +174,17 @@ select.lang{
 .moremenu{
   position:absolute;top:calc(100% + 0.5rem);right:0;z-index:95;
   min-width:min(13rem,calc(100vw - 1rem));max-width:calc(100vw - 1rem);padding:0.3rem;display:flex;flex-direction:column;gap:0.1rem;
-  background:var(--surface);border:1px solid var(--card-line);border-radius:12px;
-  box-shadow:var(--shadow-md);
+  background:var(--menu-bg);border:1px solid var(--glass-line);border-radius:16px;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:var(--glass-rim),var(--shadow-md);
+  transform-origin:top right;
   animation:menuIn 160ms var(--ease-out);
 }
 @keyframes menuIn{from{opacity:0;transform:translateY(-4px) scale(0.98)}to{opacity:1;transform:none}}
 .moreitem{
   display:flex;align-items:center;gap:0.65rem;width:100%;min-height:2.75rem;padding:0 0.7rem;
-  border:0;border-radius:8px;background:transparent;color:var(--ink);
+  border:0;border-radius:12px;background:transparent;color:var(--ink);
   font-size:0.9rem;font-weight:600;text-align:left;
   transition:background-color 140ms ease;
 }
@@ -766,24 +780,28 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
   width:min(43rem,calc(100% - 1.25rem));
   container:nav / inline-size;
   background:var(--nav-bg);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  backdrop-filter:blur(20px) saturate(160%);
-  border:1px solid var(--card-line);border-radius:16px;
-  box-shadow:var(--shadow-nav);padding:0.3rem;
+  -webkit-backdrop-filter:blur(10px) saturate(180%);
+  backdrop-filter:blur(10px) saturate(180%);
+  border:1px solid var(--glass-line);border-radius:22px;
+  box-shadow:var(--glass-rim),var(--shadow-nav);padding:0.3rem;
 }
+/* Chromium only (class set in script): bends the page at the bar's edges */
+.nav.lens{backdrop-filter:url(#navLens)}
+.lens-defs{position:absolute;width:0;height:0;overflow:hidden}
 .navin{position:relative;display:flex;gap:0.15rem}
 .nav-pill{
-  position:absolute;top:0;left:0;bottom:0;border-radius:11px;
+  position:absolute;top:0;left:0;bottom:0;border-radius:17px;
   background:var(--accent-fill);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),inset 1px 0 0 rgba(255,255,255,0.16),inset -1px 0 0 rgba(255,255,255,0.16),inset 0 -7px 10px -8px rgba(255,255,255,0.4),0 2px 8px rgba(120,38,6,0.3);
   pointer-events:none;z-index:0;opacity:0;
-  transition:transform 300ms cubic-bezier(0.22,1.12,0.36,1),width 300ms cubic-bezier(0.22,1.12,0.36,1),opacity 160ms ease;
+  transition:opacity 160ms ease;
 }
 .navin.pill-ready .nav-pill{opacity:1}
 .nav button{
   position:relative;z-index:1;flex:1 1 0;min-width:0;
-  background:transparent;border:0;border-radius:11px;
+  background:transparent;border:0;border-radius:17px;
   padding:0.4rem 0.1rem 0.3rem;font-size:clamp(0.6rem,2.85vw,0.7rem);font-weight:600;letter-spacing:-0.01em;
-  color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:0.2rem;min-height:min(2.9rem,56px);line-height:1.15;text-wrap:balance;overflow-wrap:normal;hyphens:manual;
   transition:transform 120ms var(--ease-out),color 160ms ease;
 }
@@ -945,9 +963,15 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 }
 
 /* Reduced transparency & reduced motion */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar::before,.nav,.moremenu{background:var(--surface)}
+}
+@media(prefers-contrast:more){
+  .topbar::before,.nav,.moremenu{background:var(--surface);border-color:var(--ink)}
+}
 @media(prefers-reduced-transparency:reduce){
-  .topbar,.nav,.modalback{-webkit-backdrop-filter:none;backdrop-filter:none}
-  .topbar,.nav{background:var(--surface)}
+  .topbar::before,.nav,.nav.lens,.moremenu,.modalback{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::before,.nav,.moremenu{background:var(--surface)}
   .modalback{background:rgba(7,14,24,0.82)}
 }
 @media(prefers-reduced-motion:reduce){
@@ -2866,15 +2890,70 @@ function renderSources(){
 }
 
 /* ================= NAV + LIQUID GLASS PILL ================= */
+let navPillBtn = null;
 function syncNavPill(){
   const nav = $("mainNav"), pill = $("navPill");
   if(!nav || !pill) return;
   const act = nav.querySelector("button.act");
   if(!act || !act.offsetWidth) return;
-  pill.style.width = act.offsetWidth + "px";
-  pill.style.transform = "translateX(" + act.offsetLeft + "px)";
+  const moved = navPillBtn && navPillBtn !== act;
+  navPillBtn = act;
+  const toX = act.offsetLeft, toW = act.offsetWidth;
+  const box = pill.getBoundingClientRect(), fromW = box.width;
+  const fromX = box.left - nav.getBoundingClientRect().left; /* live position, so a tap mid-slide continues from there */
+  pill.style.width = toW + "px";
+  pill.style.transform = "translateX(" + toX + "px)";
   nav.classList.add("pill-ready");
+  if(!moved || !fromW || !pill.animate) return;
+  pill.getAnimations().forEach(a => { if(a.id === "slide") a.cancel(); });
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  /* Liquid slide: the leading edge runs ahead, the trailing edge catches up, then it settles */
+  const right = toX > fromX, dist = Math.abs(toX - fromX), lag = Math.min(dist * 0.45, 90);
+  const at = (x, w) => ({transform:"translateX(" + x + "px)", width:w + "px"});
+  const midX = right ? toX - lag : toX;
+  pill.animate([
+    Object.assign(at(fromX, fromW), {easing:"cubic-bezier(0.3,0,0.4,1)"}),
+    Object.assign(at(midX, toW + lag), {offset:0.45, easing:"cubic-bezier(0.23,1,0.32,1)"}),
+    at(toX, toW)
+  ], {duration:380, id:"slide"});
 }
+/* Edge refraction for the nav. Only Chromium renders SVG filters in backdrop-filter; others keep the CSS blur. */
+function buildNavLens(){
+  const bar = document.querySelector(".nav"), brands = (navigator.userAgentData || {}).brands || [];
+  if(!bar || !brands.some(b => b.brand === "Chromium")) return;
+  const w = bar.offsetWidth, h = bar.offsetHeight;
+  if(!w || !h || bar.dataset.lens === w + "x" + h) return;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(w, h), px = img.data;
+  const rad = Math.min(22, h / 2), bezel = Math.min(18, h / 2);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const dx = x + 0.5 - w / 2, dy = y + 0.5 - h / 2;
+    const qx = Math.abs(dx) - w / 2 + rad, qy = Math.abs(dy) - h / 2 + rad;
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0), len = Math.hypot(ox, oy);
+    const depth = rad - len - Math.min(Math.max(qx, qy), 0);
+    let nx = 0, ny = 0;
+    if(len > 0){ nx = ox / len; ny = oy / len; } else if(qx > qy) nx = 1; else ny = 1;
+    const k = Math.pow(Math.max(0, 1 - Math.max(depth, 0) / bezel), 2), i = (y * w + x) * 4;
+    px[i] = 128 - 127 * k * nx * Math.sign(dx);
+    px[i + 1] = 128 - 127 * k * ny * Math.sign(dy);
+    px[i + 2] = 128; px[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  let defs = $("navLensDefs");
+  if(!defs){
+    defs = document.createElement("div");
+    defs.id = "navLensDefs"; defs.className = "lens-defs"; defs.setAttribute("aria-hidden", "true");
+    document.body.appendChild(defs);
+  }
+  defs.innerHTML = '<svg width="0" height="0"><filter id="navLens" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="0" y="0" width="' + w + '" height="' + h + '" color-interpolation-filters="sRGB">' +
+    '<feGaussianBlur in="SourceGraphic" stdDeviation="5" edgeMode="duplicate" result="b"/>' +
+    '<feImage href="' + c.toDataURL() + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="m"/>' +
+    '<feDisplacementMap in="b" in2="m" scale="56" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
+    '<feColorMatrix in="d" type="saturate" values="1.8"/></filter></svg>';
+  bar.dataset.lens = w + "x" + h;
+  bar.classList.add("lens");
+}
+if(window.ResizeObserver) new ResizeObserver(buildNavLens).observe(document.querySelector(".nav"));
 window.__bibSyncNavPill = syncNavPill;
 window.addEventListener("resize", syncNavPill);
 window.addEventListener("orientationchange", () => setTimeout(syncNavPill, 80));
