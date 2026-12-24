@@ -33,6 +33,11 @@
   --topbar-bg:rgba(244,246,249,0.66);
   --nav-bg:rgba(255,255,255,0.58);
   --menu-bg:rgba(255,255,255,0.8);
+  --modal-bg:rgba(255,255,255,0.92);
+  --toast-bg:rgba(16,41,65,0.82);
+  --edge:inset 0 1px 0 rgba(255,255,255,0.9);
+  --glow-warm:rgba(240,131,56,0.13);
+  --glow-cool:rgba(47,123,214,0.1);
   --glass-line:rgba(16,38,65,0.12);
   --glass-rim:inset 0 1px 0 rgba(255,255,255,0.95),inset 1px 0 0 rgba(255,255,255,0.55),inset -1px 0 0 rgba(255,255,255,0.55),inset 0 -1px 0 rgba(255,255,255,0.4),inset 0 -8px 14px -10px rgba(16,38,65,0.16);
   --clue-bg:rgba(234,158,34,0.28);
@@ -63,8 +68,8 @@
   --shadow-sm:0 1px 2px rgba(16,38,65,0.04),0 1px 4px rgba(16,38,65,0.04);
   --shadow-md:0 2px 6px rgba(16,38,65,0.06),0 12px 32px rgba(16,38,65,0.10);
   --shadow-nav:0 4px 16px rgba(16,38,65,0.08),0 12px 32px rgba(16,38,65,0.12);
-  --radius:14px;
-  --radius-sm:10px;
+  --radius:18px;
+  --radius-sm:13px;
 }
 [data-theme="dark"]{
   color-scheme:dark;
@@ -82,6 +87,11 @@
   --topbar-bg:rgba(11,18,27,0.66);
   --nav-bg:rgba(24,37,53,0.72);
   --menu-bg:rgba(24,37,53,0.82);
+  --modal-bg:rgba(22,34,49,0.86);
+  --toast-bg:rgba(30,52,80,0.8);
+  --edge:inset 0 1px 0 rgba(255,255,255,0.08);
+  --glow-warm:rgba(226,98,28,0.2);
+  --glow-cool:rgba(48,122,214,0.24);
   --glass-line:rgba(255,255,255,0.1);
   --glass-rim:inset 0 1px 0 rgba(255,255,255,0.3),inset 1px 0 0 rgba(255,255,255,0.09),inset -1px 0 0 rgba(255,255,255,0.09),inset 0 -1px 0 rgba(255,255,255,0.12),inset 0 10px 16px -12px rgba(255,255,255,0.22);
   --clue-bg:rgba(238,194,94,0.26);
@@ -126,6 +136,13 @@ body{
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
 }
+/* Still colour glow behind the page: gives the glass something to pick up */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(75vmax 55vmax at 100% 0%,var(--glow-cool),transparent 70%),
+    radial-gradient(70vmax 50vmax at 0% 100%,var(--glow-warm),transparent 70%);
+}
 button,select,input,textarea{font-family:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -156,7 +173,7 @@ button{cursor:pointer}
 .topbar .sp{flex:1}
 .topbar-actions{position:relative;display:flex;align-items:center;gap:0.125rem}
 .iconbtn{
-  flex:none;width:min(2.5rem,44px);height:min(2.5rem,44px);border-radius:10px;
+  flex:none;width:min(2.5rem,44px);height:min(2.5rem,44px);border-radius:13px;
   border:0;background:transparent;color:var(--muted);
   display:inline-flex;align-items:center;justify-content:center;padding:0;
   transition:background-color 140ms ease,color 140ms ease,transform 120ms var(--ease-out);
@@ -165,7 +182,7 @@ button{cursor:pointer}
 .iconbtn svg{width:min(1.2rem,22px);height:min(1.2rem,22px)}
 .iconbtn[aria-expanded="true"]{background:var(--surface2);color:var(--ink)}
 select.lang{
-  background:var(--surface2);border:0;border-radius:10px;
+  background:var(--surface2);border:0;border-radius:13px;
   padding:0 0.6rem;min-height:2.75rem;font-weight:600;font-size:0.84rem;color:var(--ink);
   transition:background-color 140ms ease;
 }
@@ -229,7 +246,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 @media(min-width:1024px){.g3{grid-template-columns:repeat(3,1fr)}}
 .card{
   background:var(--surface);border:1px solid var(--card-line);border-radius:var(--radius);
-  padding:1.125rem 1.25rem;box-shadow:var(--shadow-sm);
+  padding:1.125rem 1.25rem;box-shadow:var(--edge),var(--shadow-sm);
   scroll-margin-top:calc(var(--topbar-h,56px) + 16px);
 }
 .card h2,.card h3{margin:0 0 0.35rem;font-size:1rem;font-weight:650;letter-spacing:-0.012em;line-height:1.3}
@@ -238,9 +255,9 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 
 /* ---------- Today: streak cockpit ---------- */
 .cockpit{
-  background:var(--hero);color:#eef4fb;border-radius:16px;
+  background:var(--hero);color:#eef4fb;border-radius:22px;
   padding:1.1rem 1.25rem;border:1px solid var(--hero-line);
-  box-shadow:var(--shadow-md);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.14),var(--shadow-md);
 }
 .cockpit-top{display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap}
 .flamewrap{position:relative;flex:none;width:2.5rem;height:2.5rem;display:flex;align-items:center;justify-content:center}
@@ -268,9 +285,10 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 @keyframes xpPulse{0%{filter:brightness(1)}40%{filter:brightness(1.38)}100%{filter:brightness(1)}}
 .xptoast{
   position:fixed;top:calc(var(--topbar-h,56px) + 10px);right:1rem;z-index:130;
-  background:var(--hero);color:#fff;border:0;
+  background:var(--toast-bg);color:#fff;border:1px solid rgba(255,255,255,0.16);
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
   border-radius:999px;padding:0.42rem 0.85rem;font-size:0.82rem;font-weight:650;
-  box-shadow:var(--shadow-md);pointer-events:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.28),var(--shadow-md);pointer-events:none;
   opacity:0;transform:translateY(-8px) scale(0.96);
   transition:opacity 200ms var(--ease-out),transform 240ms var(--ease-out);
   font-variant-numeric:tabular-nums;
@@ -314,7 +332,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 .caldots{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0.35rem;width:100%}
 .calday{
   position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:2px;min-height:2.75rem;padding:0.2rem 0.1rem;border-radius:9px;
+  gap:2px;min-height:2.75rem;padding:0.2rem 0.1rem;border-radius:12px;
   border:1px solid transparent;background:transparent;
   color:#dbe6f4;font-variant-numeric:tabular-nums;overflow:hidden;
   transition:transform 120ms var(--ease-out),border-color 150ms ease,background-color 150ms ease,opacity 150ms ease;
@@ -343,7 +361,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 @media(min-width:900px){.home-bento{grid-template-columns:1.18fr 1fr;align-items:start}}
 .mission-head{display:flex;align-items:flex-start;gap:0.8rem}
 .missionic{
-  flex:none;width:2.75rem;height:2.75rem;border-radius:10px;
+  flex:none;width:2.75rem;height:2.75rem;border-radius:13px;
   background:var(--surface2);color:var(--muted);
   display:flex;align-items:center;justify-content:center;
   font-weight:750;font-size:0.64rem;letter-spacing:0.05em;padding:0.2rem;line-height:1.1;text-align:center;
@@ -355,7 +373,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 .mission-cta .btn{min-height:2.5rem;font-size:0.875rem;padding:0.45rem 0.9rem}
 .partbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.5rem;margin-top:1rem;padding-top:0.9rem;border-top:1px solid var(--line-soft)}
 .partbar{
-  background:var(--surface2);border:0;border-radius:10px;
+  background:var(--surface2);border:0;border-radius:13px;
   padding:0.55rem 0.65rem 0.6rem;text-align:left;color:var(--ink);width:100%;min-height:2.75rem;
   transition:background-color 150ms ease,transform 120ms var(--ease-out);
 }
@@ -398,7 +416,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 /* ---------- buttons ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;
-  min-height:2.75rem;padding:0.55rem 1rem;border-radius:10px;
+  min-height:2.75rem;padding:0.55rem 1rem;border-radius:13px;
   border:1px solid transparent;background:var(--accent-fill);color:#fff;
   font-weight:650;font-size:0.9rem;line-height:1.2;text-decoration:none;text-align:center;
   max-width:100%;overflow-wrap:break-word;
@@ -433,17 +451,25 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 /* Segmented controls & toolbars */
 .toolbar{display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;margin:0.85rem 0 0.75rem}
 .seg{
-  display:flex;gap:0.15rem;background:var(--surface2);border-radius:12px;padding:0.2rem;
+  position:relative;display:flex;gap:0.15rem;background:var(--surface2);border-radius:15px;padding:0.2rem;
   max-width:100%;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
 }
 .seg::-webkit-scrollbar{display:none}
+/* These sit straight on the page, so an outline keeps their shape visible over the glow */
+.seg,.toolbar > .btn.secondary,.toolbar > select{box-shadow:inset 0 0 0 1px var(--glass-line)}
 .seg button{
-  flex:none;border:0;background:transparent;padding:0.4rem 0.8rem;border-radius:8px;
+  position:relative;z-index:1;flex:none;border:0;background:transparent;padding:0.4rem 0.8rem;border-radius:12px;
   font-weight:600;font-size:0.84rem;color:var(--muted);min-height:2.5rem;min-width:2.5rem;white-space:nowrap;
   transition:transform 120ms var(--ease-out),background-color 150ms ease,color 150ms ease;
 }
 .seg button:active{transform:scale(0.97)}
 .seg button.act{background:var(--control-active);color:var(--ink);box-shadow:var(--shadow-sm)}
+.seg.pill-ready button.act{background:transparent;box-shadow:none}
+.seg-pill{
+  position:absolute;left:0;top:0.2rem;bottom:0.2rem;z-index:0;border-radius:12px;pointer-events:none;opacity:0;
+  background:var(--control-active);box-shadow:var(--glass-rim),0 1px 5px rgba(7,14,24,0.18);
+}
+.seg.pill-ready .seg-pill{opacity:1}
 
 /* ---------- Question UI (KNS / Speaking / Reading) ---------- */
 .progline{height:4px;background:var(--track);border-radius:99px;overflow:hidden}
@@ -458,7 +484,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 .opts{display:grid;gap:0.55rem;margin-top:0.95rem}
 .opt{
   border:1px solid transparent;background:var(--surface2);color:var(--ink);
-  border-radius:11px;padding:0.8rem 0.9rem;font-size:0.95rem;font-weight:550;
+  border-radius:14px;padding:0.8rem 0.9rem;font-size:0.95rem;font-weight:550;
   text-align:left;display:flex;gap:0.7rem;align-items:center;min-height:3.25rem;line-height:1.4;
   transition:background-color 150ms ease,border-color 150ms ease,transform 120ms var(--ease-out);
 }
@@ -478,7 +504,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 .opt.bad{background:var(--red-bg);border-color:var(--red)}
 .opt.bad .letter{background:var(--red-fill);color:#fff}
 .opt:disabled{cursor:default;transform:none}
-.feedback{border-radius:11px;padding:0.85rem 0.95rem;margin-top:0.85rem;font-size:0.9rem;line-height:1.5;display:none;background:var(--surface2)}
+.feedback{border-radius:14px;padding:0.85rem 0.95rem;margin-top:0.85rem;font-size:0.9rem;line-height:1.5;display:none;background:var(--surface2)}
 .feedback.show{display:block}
 .feedback.ok{background:var(--green-bg)}
 .feedback.no{background:var(--red-bg)}
@@ -487,7 +513,7 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 .feedback.no b.t{color:var(--red)}
 .hook{background:var(--amber-bg);border-radius:8px;padding:0.55rem 0.75rem;margin-top:0.55rem;font-size:0.84rem;line-height:1.45;color:var(--ink)}
 .knsfig{margin:0.85rem auto 0.2rem;text-align:center}
-.knsfig img{width:min(26rem,100%);aspect-ratio:4/3;object-fit:cover;border-radius:11px;border:0;display:block;margin:0 auto;background:var(--surface2)}
+.knsfig img{width:min(26rem,100%);aspect-ratio:4/3;object-fit:cover;border-radius:14px;border:0;display:block;margin:0 auto;background:var(--surface2)}
 .browthumb{width:4rem;height:3rem;object-fit:cover;border-radius:7px;border:0;flex:none;background:var(--surface2)}
 
 /* Mastery pip meter & Vault priority indicator */
@@ -604,25 +630,26 @@ details.intro>.sub{margin:0.1rem 0 0.75rem}
 /* Interactive spotlight tour */
 .tour-spot{
   position:fixed;left:0;top:0;z-index:138;pointer-events:none;
-  border:2px solid var(--accent);border-radius:16px;
+  border:2px solid var(--accent);border-radius:20px;
   box-shadow:0 0 0 3px rgba(240,131,56,0.24);
   opacity:0;visibility:hidden;transition:opacity 180ms var(--ease-out);
 }
 .tour-spot.on{opacity:1;visibility:visible}
-#guideModal{background:rgba(7,14,24,0.38);-webkit-backdrop-filter:none;backdrop-filter:none}
+#guideModal{background:rgba(7,14,24,0.38)}
+#guideModal::before{display:none}
 @media(min-width:960px){
   #guideModal{align-items:flex-end;justify-content:flex-end;padding:1rem 1.25rem 1.25rem}
   #guideModal .modal{max-width:24.5rem;margin:0;transform-origin:bottom right}
 }
 @media(max-width:959px){
   #guideModal{align-items:flex-end;padding:0.75rem}
-  #guideModal .modal{width:100%;max-width:none;max-height:60dvh;border-radius:16px}
+  #guideModal .modal{width:100%;max-width:none;max-height:60dvh;border-radius:22px}
 }
 
 /* Accordions */
 details.fold,details.browse{
   border:1px solid var(--card-line);border-radius:var(--radius);
-  background:var(--surface);margin-top:0.625rem;overflow:hidden;box-shadow:var(--shadow-sm);
+  background:var(--surface);margin-top:0.625rem;overflow:hidden;box-shadow:var(--edge),var(--shadow-sm);
   scroll-margin-top:calc(var(--topbar-h,56px) + 16px);
 }
 details.fold>summary,details.browse>summary{
@@ -709,7 +736,7 @@ mark.clue-hi{background:var(--clue-bg);color:inherit;padding:0.05rem 0.2rem;bord
 .mile > div{min-width:0}
 .mile b{display:block;font-size:0.8rem;font-weight:600;line-height:1.25;overflow-wrap:break-word}
 .mile span{display:block;font-size:0.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.mistake{background:var(--surface);border:1px solid var(--card-line);border-radius:var(--radius);padding:0.95rem 1.1rem;margin-bottom:0.65rem;box-shadow:var(--shadow-sm)}
+.mistake{background:var(--surface);border:1px solid var(--card-line);border-radius:var(--radius);padding:0.95rem 1.1rem;margin-bottom:0.65rem;box-shadow:var(--edge),var(--shadow-sm)}
 .mistake > .mt b{font-size:0.95rem;font-weight:600}
 @media(max-width:360px){.mile-grid{grid-template-columns:1fr}}
 
@@ -731,16 +758,18 @@ mark.clue-hi{background:var(--clue-bg);color:inherit;padding:0.05rem 0.2rem;bord
   position:fixed;left:50%;bottom:calc(4.9rem + env(safe-area-inset-bottom));z-index:145;
   width:min(34rem,calc(100% - 2rem));
   display:flex;align-items:center;gap:0.55rem;
-  background:var(--surface);color:var(--ink);border:1px solid var(--card-line);border-left:3px solid var(--accent);border-radius:12px;
-  box-shadow:var(--shadow-md);padding:0.6rem 0.7rem 0.6rem 0.9rem;font-size:0.9rem;font-weight:600;
+  background:var(--menu-bg);color:var(--ink);border:1px solid var(--glass-line);border-radius:18px;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:var(--glass-rim),var(--shadow-md);padding:0.6rem 0.7rem 0.6rem 1.3rem;font-size:0.9rem;font-weight:600;
   opacity:0;visibility:hidden;pointer-events:none;
   transform:translate(-50%,8px) scale(0.97);
   transition:opacity 200ms var(--ease-out),transform 220ms var(--ease-out),visibility 220ms;
 }
 .sync-banner.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
+.sync-banner::before{content:"";position:absolute;left:0.6rem;top:0.75rem;bottom:0.75rem;width:3px;border-radius:3px;background:var(--accent)}
 .sync-banner #syncBannerText{flex:1;min-width:0}
 .sync-banner .btn{min-height:2.5rem;flex:none}
-.sync-banner-x{flex:none;background:var(--surface2);border-radius:8px}
+.sync-banner-x{flex:none;background:var(--surface2);border-radius:12px}
 
 /* Plan, Vault & misc */
 label.check{
@@ -768,8 +797,8 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 .src b{display:block;font-size:0.87rem;font-weight:600;line-height:1.3;overflow-wrap:break-word}
 .src span{font-size:0.78rem;color:var(--muted);line-height:1.4;overflow-wrap:break-word}
 .center{text-align:center}.mt{margin-top:0.9rem}.small{font-size:0.82rem;color:var(--muted)}
-.warnbox{background:var(--amber-bg);border:0;border-radius:11px;padding:0.8rem 0.95rem;font-size:0.86rem;line-height:1.55;color:var(--ink)}
-.infobox{background:var(--surface2);border:0;border-radius:11px;padding:0.8rem 0.95rem;font-size:0.86rem;line-height:1.55;color:var(--ink)}
+.warnbox{background:var(--amber-bg);border:0;border-radius:14px;padding:0.8rem 0.95rem;font-size:0.86rem;line-height:1.55;color:var(--ink)}
+.infobox{background:var(--surface2);border:0;border-radius:14px;padding:0.8rem 0.95rem;font-size:0.86rem;line-height:1.55;color:var(--ink)}
 .klank-head{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.4rem}
 .klank-word{font-size:1.15rem;font-weight:650;margin:0;letter-spacing:-0.015em}
 
@@ -834,15 +863,17 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 
 /* ---------- modals ---------- */
 .modalback{
-  position:fixed;inset:0;background:rgba(7,14,24,0.6);
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  position:fixed;inset:0;background:rgba(7,14,24,0.5);
   display:none;align-items:center;justify-content:center;z-index:140;padding:1rem;
 }
 .modalback.open{display:flex}
+/* On a pseudo-element for the same reason as .topbar: it would stop the window inside from blurring the page */
+.modalback::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .modal{
-  background:var(--surface);color:var(--ink);max-width:34rem;width:100%;
-  border-radius:16px;border:1px solid var(--card-line);padding:1.4rem 1.5rem;
-  box-shadow:var(--shadow-md);max-height:calc(100dvh - 2rem);overflow:auto;
+  background:var(--modal-bg);color:var(--ink);max-width:34rem;width:100%;
+  -webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  border-radius:24px;border:1px solid var(--glass-line);padding:1.4rem 1.5rem;
+  box-shadow:var(--glass-rim),var(--shadow-md);max-height:calc(100dvh - 2rem);overflow:auto;
   animation:modalIn 190ms var(--ease-out);
 }
 @keyframes modalIn{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:scale(1)}}
@@ -892,7 +923,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 /* Mobile compression (<=640px) */
 @media(max-width:640px){
   .wrap{padding:0.75rem 0.7rem 6.5rem}
-  .cockpit{padding:0.85rem 0.9rem;border-radius:14px}
+  .cockpit{padding:0.85rem 0.9rem;border-radius:20px}
   .cockpit-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0.4rem 0.6rem;align-items:center}
   .flamewrap{width:min(2.25rem,40px);height:min(2.25rem,40px)}
   .flamewrap svg{width:min(2rem,36px);height:min(2rem,36px)}
@@ -909,7 +940,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
   #checkinBtn.done{grid-column:2;grid-row:2;justify-self:start}
   .cockpit-bar{margin-top:0.65rem;padding-top:0.6rem;gap:0.45rem 0.6rem}
   .caldots{gap:0.22rem}
-  .calday{border-radius:8px;min-height:min(2.75rem,52px)}
+  .calday{border-radius:11px;min-height:min(2.75rem,52px)}
   .home-bento{gap:0.65rem;margin-top:0.65rem}
   .card{padding:0.9rem 0.95rem}
   .foldbody .card{padding:0.8rem 0.85rem}
@@ -920,7 +951,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
   .partbar{padding:0.45rem 0.5rem 0.5rem}
   .partbar .psub{display:none}
   .partbar .row{font-size:0.74rem}
-  details.fold,details.browse{border-radius:12px}
+  details.fold,details.browse{border-radius:16px}
   details.fold>summary,details.browse>summary{padding:0.72rem 0.9rem;font-size:0.88rem;min-height:2.75rem}
   .foldbody{padding:0.85rem 0.9rem 0.95rem}
   .toolbar{gap:0.4rem;margin:0.25rem 0 0.65rem}
@@ -945,11 +976,11 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
   .card-head > .btn{min-height:2.5rem}
   .qtext{font-size:clamp(1.15rem,5.2vw,1.35rem)}
   .opt{padding:0.75rem 0.8rem;font-size:0.93rem;min-height:3.1rem}
-  .modal{padding:1.15rem 1.1rem;border-radius:14px}
+  .modal{padding:1.15rem 1.1rem;border-radius:22px}
   .modal h2{font-size:1.15rem}
   .gfoot .btn{min-height:2.75rem;padding:0.45rem 0.8rem;font-size:0.86rem}
   #gNext{order:9;flex:1 1 100%}
-  .sync-banner{bottom:calc(4.7rem + env(safe-area-inset-bottom));padding:0.55rem 0.55rem 0.55rem 0.8rem}
+  .sync-banner{bottom:calc(4.7rem + env(safe-area-inset-bottom));padding:0.55rem 0.55rem 0.55rem 1.2rem}
   .src{padding:0.7rem 0.8rem}
   .read-pane-doc{padding:0.9rem 0.95rem}
   .pace-statusrow{flex-wrap:wrap}
@@ -964,14 +995,18 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 
 /* Reduced transparency & reduced motion */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .topbar::before,.nav,.moremenu{background:var(--surface)}
+  .topbar::before,.nav,.moremenu,.modal,.sync-banner{background:var(--surface)}
+  .xptoast:not(.master){background:var(--hero)}
 }
 @media(prefers-contrast:more){
-  .topbar::before,.nav,.moremenu{background:var(--surface);border-color:var(--ink)}
+  .topbar::before,.nav,.moremenu,.modal,.sync-banner{background:var(--surface);border-color:var(--ink)}
+  .xptoast:not(.master){background:var(--hero)}
+  body::before{display:none}
 }
 @media(prefers-reduced-transparency:reduce){
-  .topbar::before,.nav,.nav.lens,.moremenu,.modalback{-webkit-backdrop-filter:none;backdrop-filter:none}
-  .topbar::before,.nav,.moremenu{background:var(--surface)}
+  .topbar::before,.nav,.nav.lens,.moremenu,.modalback::before,.modal,.sync-banner,.xptoast{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .topbar::before,.nav,.moremenu,.modal,.sync-banner{background:var(--surface)}
+  .xptoast:not(.master){background:var(--hero)}
   .modalback{background:rgba(7,14,24,0.82)}
 }
 @media(prefers-reduced-motion:reduce){
@@ -987,7 +1022,7 @@ label.check input[type=checkbox]{width:1.125rem;height:1.125rem;flex:none;margin
 }
 @media print{
   :root,[data-theme="dark"]{--bg:#fff;--surface:#fff;--surface2:#eef2f7;--ink:#132238;--muted:#4b5d73;--line:#ccc;--hero:#102941;--card-line:#ddd}
-  .nav,.topbar,.modalback{display:none!important}
+  body::before,.nav,.topbar,.modalback{display:none!important}
   .view{display:block!important;margin-bottom:1.75rem}
   body{background:#fff;color:#132238}
 }
@@ -2890,20 +2925,17 @@ function renderSources(){
 }
 
 /* ================= NAV + LIQUID GLASS PILL ================= */
-let navPillBtn = null;
-function syncNavPill(){
-  const nav = $("mainNav"), pill = $("navPill");
-  if(!nav || !pill) return;
-  const act = nav.querySelector("button.act");
-  if(!act || !act.offsetWidth) return;
-  const moved = navPillBtn && navPillBtn !== act;
-  navPillBtn = act;
+const pillAt = new WeakMap(); /* pill -> button it currently sits on */
+function slidePill(track, pill, act){
+  if(!track || !pill || !act || !act.offsetWidth) return;
+  const last = pillAt.get(pill), moved = last && last !== act;
+  pillAt.set(pill, act);
   const toX = act.offsetLeft, toW = act.offsetWidth;
   const box = pill.getBoundingClientRect(), fromW = box.width;
-  const fromX = box.left - nav.getBoundingClientRect().left; /* live position, so a tap mid-slide continues from there */
+  const fromX = box.left - track.getBoundingClientRect().left + track.scrollLeft; /* live position, so a tap mid-slide continues from there */
   pill.style.width = toW + "px";
   pill.style.transform = "translateX(" + toX + "px)";
-  nav.classList.add("pill-ready");
+  track.classList.add("pill-ready");
   if(!moved || !fromW || !pill.animate) return;
   pill.getAnimations().forEach(a => { if(a.id === "slide") a.cancel(); });
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2917,6 +2949,22 @@ function syncNavPill(){
     at(toX, toW)
   ], {duration:380, id:"slide"});
 }
+function syncNavPill(){
+  const nav = $("mainNav");
+  if(nav) slidePill(nav, $("navPill"), nav.querySelector("button.act"));
+}
+/* Same pill for the mode switches. Follows the act class, so the code that sets a mode needs no changes. */
+if(window.ResizeObserver) document.querySelectorAll(".seg").forEach(seg => {
+  const pill = document.createElement("span");
+  pill.className = "seg-pill"; pill.setAttribute("aria-hidden", "true");
+  seg.prepend(pill);
+  const sync = () => slidePill(seg, pill, seg.querySelector("button.act"));
+  const sizes = new ResizeObserver(sync);
+  seg.querySelectorAll("button").forEach(b => {
+    new MutationObserver(sync).observe(b, {attributes:true, attributeFilter:["class"]});
+    sizes.observe(b);
+  });
+});
 /* Edge refraction for the nav. Only Chromium renders SVG filters in backdrop-filter; others keep the CSS blur. */
 function buildNavLens(){
   const bar = document.querySelector(".nav"), brands = (navigator.userAgentData || {}).brands || [];
